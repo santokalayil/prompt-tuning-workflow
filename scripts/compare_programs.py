@@ -42,7 +42,12 @@ def load(path):
         per_id[r["id"]].append(float(r["score"]))
         if r.get("cost") is not None:
             per_cost[r["id"]].append(float(r["cost"]))
-        topic[r["id"]] = r.get("topic", "all")
+        if r.get("topic") in (None, ""):
+            sys.exit(f"Row with id {r.get('id')!r} in {path} has no 'topic'. "
+                     "Every row must carry a topic: without it all cases "
+                     "count as one cluster and the interval is far too "
+                     "narrow.")
+        topic[r["id"]] = r["topic"]
         errors += 1 if r.get("error") else 0
     means = {i: float(np.mean(v)) for i, v in per_id.items()}
     costs = {i: float(np.mean(v)) for i, v in per_cost.items()}
@@ -71,6 +76,8 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
     ids = sorted(base_s)
     d = np.array([cand_s[i] - base_s[i] for i in ids])
     topics = np.array([base_topic[i] for i in ids])
+    if any(cand_topic[i] != base_topic[i] for i in ids):
+        sys.exit("The same case id has different topics in the two files.")
 
     uniq = np.unique(topics)
     sum_d = np.array([d[topics == t].sum() for t in uniq])
@@ -100,6 +107,21 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
         "errors_candidate": cand_err,
         "repeats": sorted(base_reps | cand_reps),
     }
+
+    warnings = []
+    if len(uniq) < 20:
+        warnings.append(f"Only {len(uniq)} topics: the cluster bootstrap is "
+                        "unreliable with fewer than about 20 topics; treat "
+                        "the interval as optimistic.")
+    if a / 2 * n_boot < 20:
+        warnings.append(f"--n-candidates {n_candidates} with --n-boot "
+                        f"{n_boot} leaves only {a / 2 * n_boot:.1f} bootstrap "
+                        "samples in each tail, so the interval is unstable. "
+                        "--n-candidates should be the number of finalists "
+                        "compared on unseen data (at most 3), not the number "
+                        "of trials or seeds.")
+    if warnings:
+        out["warnings"] = warnings
 
     if len(base_cost) == len(ids) and len(cand_cost) == len(ids):
         mb = float(np.mean([base_cost[i] for i in ids]))

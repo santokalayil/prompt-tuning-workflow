@@ -89,6 +89,25 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
 .why{color:var(--ink2)}
 .btnrow{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--ink2)}
 @media (prefers-reduced-motion:no-preference){.bar{transition:width .3s}}
+
+.tabs{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tab{white-space:nowrap}
+details.card>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--ink);font-size:inherit}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary h2{margin:0}
+details.card>summary::after{content:"+";font-weight:700;color:var(--ink2);font-size:18px}
+details[open].card>summary::after{content:"\2212"}
+details.card{margin-top:0}
+details.card[open]>summary{margin-bottom:8px}
+@media (max-width:640px){
+ table.stack{min-width:0}
+ table.stack thead{display:none}
+ table.stack tr{display:block;border:1px solid var(--border);border-radius:8px;margin:8px 0;padding:6px 10px}
+ table.stack td{display:block;border:0;padding:4px 0}
+ table.stack td::before{content:attr(data-label);display:block;font-size:11px;font-weight:600;color:var(--ink2)}
+ table.stack td:first-child{font-weight:600}
+ table.stack td:first-child::before{display:none}
+}
 </style>
 </head>
 <body>
@@ -100,14 +119,19 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
 </header>
 
 <div class="tabs" role="tablist" aria-label="Sections">
-  <button class="tab" role="tab" id="t-compare" aria-controls="p-compare" aria-selected="true" data-tab="compare">താരതമ്യം</button>
-  <button class="tab" role="tab" id="t-workflow" aria-controls="p-workflow" aria-selected="false" data-tab="workflow">Agent workflow</button>
+  <button class="tab" role="tab" id="t-overview" aria-controls="p-overview" aria-selected="true" data-tab="overview">സംഗ്രഹം</button>
+  <button class="tab" role="tab" id="t-compare" aria-controls="p-compare" aria-selected="false" data-tab="compare">താരതമ്യം</button>
+  <button class="tab" role="tab" id="t-loop" aria-controls="p-loop" aria-selected="false" data-tab="loop">ലൂപ്പ്</button>
+  <button class="tab" role="tab" id="t-stats" aria-controls="p-stats" aria-selected="false" data-tab="stats">സ്വീകരിക്കൽ</button>
+  <button class="tab" role="tab" id="t-scripts" aria-controls="p-scripts" aria-selected="false" data-tab="scripts">Scripts</button>
+  <button class="tab" role="tab" id="t-setup" aria-controls="p-setup" aria-selected="false" data-tab="setup">Setup</button>
+  <button class="tab" role="tab" id="t-prompt" aria-controls="p-prompt" aria-selected="false" data-tab="prompt">Prompt</button>
 </div>
 
-<div class="panel" id="p-compare" role="tabpanel" aria-labelledby="t-compare">
+<div class="panel" id="p-overview" role="tabpanel" aria-labelledby="t-overview">
 
 <section class="tiles" aria-label="Summary">
-  <div class="card tile"><div class="lab">GEPA vs MIPROv2</div><div class="val">+14% vs +7%</div><div class="note">Aggregate gain over baseline (GEPA paper)</div></div>
+  <div class="card tile"><div class="lab">GEPA vs MIPROv2</div><div class="val">+14% vs +7%</div><div class="note">Aggregate gain over baseline (GEPA paper-ന്റെ സ്വന്തം റിപ്പോർട്ട്)</div></div>
   <div class="card tile"><div class="lab">CASD vs GEPA</div><div class="val">4-ൽ 3</div><div class="note">Benchmarks-ൽ CASD മുന്നിൽ (ചെറിയ-data setting, Microsoft paper)</div></div>
   <div class="card tile"><div class="lab">CASD ചെലവ്</div><div class="val">~$1.60</div><div class="note">ഒരു optimized prompt-ന്; iterative രീതികളെക്കാൾ 22× കുറവ്</div></div>
 </section>
@@ -117,6 +141,28 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
   <p><b>Production-ന് ഇപ്പോൾ:</b> GEPA. DSPy-യിൽ integrated ആണ്, standalone ആയും കിട്ടും, ICLR 2026 oral ആയി review ചെയ്തതാണ്.</p>
   <p><b>പരീക്ഷിക്കാൻ:</b> CASD, NPO. ചെലവ് കുറവും ലളിതവുമാണ്, പക്ഷേ ഏതാനും ദിവസം മാത്രം പഴക്കമുള്ള research ആണ്, DSPy-യിൽ ഇല്ല, സ്വതന്ത്രമായി verify ചെയ്തിട്ടില്ല.</p>
 </section>
+
+<section class="card verdict">
+  <h2>Coding agent + DSPy: prompt tuning workflow</h2>
+  <p>Coding agent DSPy ഉപയോഗിച്ച് dataset ഉണ്ടാക്കി, prompt ട്യൂൺ ചെയ്ത്, ഒരു statistical test-ലൂടെ മാത്രം സ്വീകരിച്ച്, thinking/temperature/ചെലവ് ക്രമീകരിച്ച്, സ്വയം മനസ്സിലാക്കാനും മറ്റുള്ളവരോട് വിശദീകരിക്കാനും കഴിയുന്ന റിപ്പോർട്ടോടെ അവസാനിക്കുന്ന ലൂപ്പ്. ബ്രാക്കറ്റിൽ ഓരോ ഘട്ടത്തിന്റെയും കാരണം.</p>
+</section>
+
+<section class="card">
+  <h2>ടാബുകൾ എവിടെ എന്ത്</h2>
+  <ol class="steps">
+    <li><b>സംഗ്രഹം:</b> ഒറ്റ നോട്ടത്തിൽ ഫലങ്ങളും ശുപാർശയും.</li>
+    <li><b>താരതമ്യം:</b> GEPA vs MIPROv2, CASD vs GEPA, പട്ടിക, ഉറവിടങ്ങൾ.</li>
+    <li><b>ലൂപ്പ്:</b> Coding agent-ന്റെ ഘട്ടങ്ങൾ ക്രമത്തിൽ.</li>
+    <li><b>സ്വീകരിക്കൽ:</b> Prompt സ്വീകരിക്കാനുള്ള statistical test.</li>
+    <li><b>Scripts:</b> DSPy-യിൽ നിന്ന് rows എടുക്കൽ, compare_programs.py (copy ബട്ടണോടെ).</li>
+    <li><b>Setup:</b> Provider/schema പരിശോധന, configuration tuning, വിശദീകരണ റിപ്പോർട്ട്.</li>
+    <li><b>Prompt:</b> Coding agent-ന് കൊടുക്കാവുന്ന prompt, ഉറവിടങ്ങൾ.</li>
+  </ol>
+</section>
+
+</div>
+
+<div class="panel" id="p-compare" role="tabpanel" aria-labelledby="t-compare" hidden>
 
 <section class="card">
   <h2>1. GEPA vs MIPROv2</h2>
@@ -184,7 +230,7 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
   <details>
     <summary>Chart numbers (table view)</summary>
     <div class="scroll">
-    <table style="min-width:420px">
+    <table>
       <thead><tr><th>Benchmark</th><th>CASD</th><th>GEPA</th><th>CASD − GEPA</th></tr></thead>
       <tbody>
         <tr><td>ALFWorld</td><td class="n">83.3</td><td class="n">74.0</td><td class="n">+9.3</td></tr>
@@ -195,7 +241,7 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
     </table>
     </div>
     <div class="scroll">
-    <table style="min-width:420px">
+    <table>
       <thead><tr><th>GEPA paper (v1)</th><th>Aggregate gain over baseline</th></tr></thead>
       <tbody>
         <tr><td>MIPROv2</td><td class="n">+7%</td></tr>
@@ -206,23 +252,17 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
   </details>
 </section>
 
-<section class="card src">
-  <h2>Sources</h2>
+<details class="card src"><summary><h2>Sources</h2></summary>
   <a href="https://arxiv.org/abs/2507.19457">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning (arXiv 2507.19457)</a>
   <a href="https://www.tokenpost.com/news/technology/63921">TokenPost: Microsoft coding-agent method vs prompt optimizers (CASD)</a>
   <a href="https://cryptobriefing.com/microsoft-coding-agents-prompt-optimizers/">Crypto Briefing: CASD vs GEPA head-to-head scores</a>
   <a href="https://syncai.news/article/naive-prompt-optimization-rethinking-the-need-for-complex-prompt-search-f2dd90">SyncAI: Naive Prompt Optimization (NPO)</a>
   <a href="https://emergent.sh/news/cmpnd-releases-dspy-wsp-weight-space">Emergent: Cmpnd releases dspy-wsp</a>
-</section>
+</details>
 
 </div>
 
-<div class="panel" id="p-workflow" role="tabpanel" aria-labelledby="t-workflow" hidden>
-
-<section class="card verdict">
-  <h2>Coding agent + DSPy: prompt tuning workflow</h2>
-  <p>Coding agent DSPy ഉപയോഗിച്ച് dataset ഉണ്ടാക്കി, prompt ട്യൂൺ ചെയ്ത്, ഒരു statistical test-ലൂടെ മാത്രം സ്വീകരിച്ച്, thinking/temperature/ചെലവ് ക്രമീകരിച്ച്, സ്വയം മനസ്സിലാക്കാനും മറ്റുള്ളവരോട് വിശദീകരിക്കാനും കഴിയുന്ന റിപ്പോർട്ടോടെ അവസാനിക്കുന്ന ലൂപ്പ്. ബ്രാക്കറ്റിൽ ഓരോ ഘട്ടത്തിന്റെയും കാരണം.</p>
-</section>
+<div class="panel" id="p-loop" role="tabpanel" aria-labelledby="t-loop" hidden>
 
 <section class="card">
   <h2>ലൂപ്പ്</h2>
@@ -232,9 +272,9 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
     <li><b>Split:</b> Topic/cluster അനുസരിച്ച്, train 50% / validation 25% / frozen test 25%, test വേറെ ഫോൾഡറിൽ. <span class="why">(Random split-ൽ ഒരേ topic train-ലും test-ലും വരും. ചെറിയ validation set overfitting മറച്ചുവെക്കും.)</span></li>
     <li><b>Metric:</b> Score-ഉം, ഓരോ quality dimension-ന്റെ feedback text-ഉം. <span class="why">(ഒരു number-ലേക്ക് ചുരുക്കിയപ്പോൾ held-out transfer നെഗറ്റീവ് ആയി.)</span></li>
     <li><b>Provider-ഉം schema-യും:</b> Tuning തുടങ്ങും മുമ്പ് provider, model, DSPy adapter എന്നിവയുടെ ഇപ്പോഴത്തെ docs വായിച്ച്, ഒരു test call കൊണ്ട് യഥാർത്ഥത്തിൽ model-ലേക്ക് എന്ത് പോകുന്നു എന്ന് ഉറപ്പാക്കുക. Schema-യിലെ descriptions/examples/constraints എത്തുന്നുണ്ടെങ്കിൽ അവ കൂടി test ചെയ്യുക, ഇല്ലെങ്കിൽ സാധാരണ രീതിയിൽ. ചുവടെയുള്ള കാർഡ് കാണുക. <span class="why">(Docs മാറിക്കൊണ്ടിരിക്കും, adapter അനുസരിച്ച് schema text prompt-ൽ എത്തണമെന്നില്ല; എത്താത്ത text ട്യൂൺ ചെയ്യുന്നത് വെറുതെയാണ്.)</span></li>
-    <li><b>Baseline:</b> DSPy program (Signature + Module) എഴുതി validation-ലും test-ലും score എടുക്കുന്നു.</li>
+    <li><b>Baseline:</b> DSPy version pin ചെയ്ത് decisions.md-ൽ രേഖപ്പെടുത്തുക. DSPy program (Signature + Module) എഴുതി validation-ൽ score എടുക്കുക, കൂടെ കൈകൊണ്ട് എഴുതിയ ഒരു സാധാരണ prompt രണ്ടാമത്തെ baseline ആയി. <span class="why">(Optimizer എത്ര കൂട്ടി എന്ന് കാണിക്കാൻ.)</span> Test set-ൽ score എടുക്കുന്നത് ഘട്ടം "സ്വീകരിക്കൽ" വഴി മാത്രം.</li>
     <li><b>Stage A:</b> Baseline logs കോഡ് കൊണ്ട് വിശകലനം ചെയ്ത്, ഓരോ rule-ഉം അളന്ന എണ്ണങ്ങൾ ഉദ്ധരിച്ച് എഴുതുന്നു. ഇത് ഒരു candidate prompt. <span class="why">(ഒരു pass-ന് ഏകദേശം $1.60; rollouts വേണ്ട.)</span></li>
-    <li><b>Stage B:</b> GEPA ഓടിക്കുന്നു (baseline-ൽ നിന്നും Stage A candidate-ൽ നിന്നും), 3 seeds. Agent validation-ന്റെ aggregate score മാത്രം കാണുന്നു, rules പൊതുവായിരിക്കണം. <span class="why">(Per-example validation കാണിച്ചാൽ overfitting; dataset-ലെ ഉത്തരങ്ങൾ prompt-ൽ കയറിയാൽ പുതിയ inputs-ന് ഗുണമില്ല.)</span></li>
+    <li><b>Stage B:</b> GEPA ഓടിക്കുന്നു (baseline-ൽ നിന്നും Stage A candidate-ൽ നിന്നും), 3 വ്യത്യസ്ത seeds (record ചെയ്യുക). Validation topic അനുസരിച്ച് രണ്ടായി: <code>val_pareto</code> GEPA-ക്ക്, <code>val_select</code> finalists തിരഞ്ഞെടുക്കാൻ മാത്രം (GEPA കാണില്ല). Agent validation-ന്റെ aggregate score മാത്രം കാണുന്നു, rules പൊതുവായിരിക്കണം. <span class="why">(Per-example validation കാണിച്ചാൽ overfitting; dataset-ലെ ഉത്തരങ്ങൾ prompt-ൽ കയറിയാൽ പുതിയ inputs-ന് ഗുണമില്ല.)</span></li>
     <li><b>Schema descriptions:</b> അവ model-ലേക്ക് എത്തുന്നുണ്ടെങ്കിൽ <code>schema_descriptions.json</code> ആയി instructions-ൽ നിന്ന് വേർതിരിച്ച് candidates ആയി ട്യൂൺ ചെയ്യുക; ഓരോന്നും അതേ validation, acceptance test വഴി. <span class="why">(DSPy-യുടെ built-in optimizers Pydantic descriptions മാറ്റില്ല.)</span></li>
     <li><b>Memory:</b> <code>runs/</code>-ൽ എല്ലാ candidate prompts, scores, traces, കൂടാതെ <code>lessons.md</code>. <span class="why">(സംഗ്രഹങ്ങളേക്കാൾ മുഴുവൻ logs വായിക്കുമ്പോൾ agent-ന്റെ diagnosis നന്നാകും.)</span></li>
     <li><b>Decision log:</b> <code>decisions.md</code>-ൽ ഓരോ തീരുമാനത്തിനും: എന്ത് തിരഞ്ഞെടുത്തു, വേറെ എന്തൊക്കെ പരീക്ഷിച്ചു, തെളിവ് (script ഉണ്ടാക്കിയ ഫയലും സംഖ്യകളും), കാരണം. തള്ളിയവയും INCONCLUSIVE ഫലങ്ങളും ഉൾപ്പെടെ. <span class="why">(പിന്നീട് "എന്തുകൊണ്ട്" എന്ന് ചോദിച്ചാൽ ഓർമ്മയിൽ നിന്നല്ല, രേഖയിൽ നിന്ന് ഉത്തരം പറയാൻ.)</span></li>
@@ -242,33 +282,44 @@ ol.steps li::marker{color:var(--ink2);font-weight:600}
     <li><b>സ്വീകരിക്കൽ:</b> Finalists (പരമാവധി 3) baseline-മായി താരതമ്യം, ചുവടെയുള്ള statistics കാർഡ് പ്രകാരം. Script ACCEPT പറഞ്ഞാൽ മാത്രം സ്വീകരിക്കുക. <span class="why">(Test cases-ലെ യാദൃച്ഛികതയെ യഥാർത്ഥ മെച്ചമായി തെറ്റിദ്ധരിക്കാതിരിക്കാൻ.)</span></li>
     <li><b>Configuration tuning:</b> Prompt സ്വീകരിച്ച ശേഷം validation-ൽ thinking/effort, temperature/top_p (model അനുവദിക്കുന്നെങ്കിൽ), model വലുപ്പം എന്നിവ അളന്ന്, ഏറ്റവും നല്ലതിനേക്കാൾ statistically മോശമല്ലാത്ത ഏറ്റവും ചെലവു കുറഞ്ഞ setting തിരഞ്ഞെടുക്കുന്നു. ഉറപ്പില്ലാത്ത case-കൾക്ക് മാത്രം ഉയർന്ന effort (escalation). വിശദാംശം ചുവടെയുള്ള കാർഡിൽ. <span class="why">(Thinking ചെലവ് കൂട്ടും, ഗുണം task-നെ ആശ്രയിക്കും; അളക്കാതെ ഉയർന്ന setting എടുക്കരുത്.)</span></li>
     <li><b>Report:</b> അവസാനം <code>report.html</code>: ഒറ്റ ഫയലായി ബ്രൗസറിൽ തുറന്ന് കാണാവുന്ന റിപ്പോർട്ട്. സംഖ്യകൾ result ഫയലുകളിൽ നിന്ന് script ഉണ്ടാക്കുന്നു. <span class="why">(നമുക്കും മറ്റുള്ളവർക്കും ഫലവും കാരണവും ഒരിടത്ത് കാണണം; കൈകൊണ്ട് എഴുതിയ സംഖ്യകൾ തെറ്റാം.)</span></li>
-    <li><b>പുതിയ instances:</b> 80% train/validation-ലേക്ക്, 20% test-ലേക്ക് (topic ഒരുമിച്ച്). Prompt ചെറിയ itemized rule updates വഴി മാറ്റുക, മുഴുവൻ suite വീണ്ടും ഓടിച്ച് regressions നോക്കുക, scores log ചെയ്യുക. <span class="why">(മുഴുവൻ rewrite ചെയ്യുന്നത് വിവരങ്ങൾ ചുരുക്കി നഷ്ടപ്പെടുത്തും.)</span></li>
-    <li><b>LLM judge</b> ഉണ്ടെങ്കിൽ human labels-ഉം മറ്റൊരു model family-യുടെ judge-ഉം വച്ച് check ചെയ്യുക. <span class="why">(Judge സ്വന്തം output-നോട് പക്ഷപാതം കാണിക്കാം.)</span></li>
+    <li><b>പുതിയ instances:</b> 80% train/validation-ലേക്ക്, 20% test-ലേക്ക് (topic ഒരുമിച്ച്). Prompt ചെറിയ itemized rule updates വഴി മാറ്റുക, മുഴുവൻ suite വീണ്ടും ഓടിച്ച് regressions നോക്കുക, scores log ചെയ്യുക. പുതിയ cases split-ലേക്ക് ഇടും മുമ്പ് train cases-ന്റെ near-duplicate ആണോ എന്ന് n-gram overlap കൊണ്ട് നോക്കുക. <span class="why">(മുഴുവൻ rewrite ചെയ്യുന്നത് വിവരങ്ങൾ ചുരുക്കി നഷ്ടപ്പെടുത്തും.)</span></li>
+    <li><b>LLM judge</b> ഉണ്ടെങ്കിൽ human labels-ഉം മറ്റൊരു model family-യുടെ judge-ഉം വച്ച് check ചെയ്യുക; judge task LM-ൽ നിന്നും reflection LM-ൽ നിന്നും വേറൊരു family ആയിരിക്കണം. <span class="why">(Judge സ്വന്തം output-നോട് പക്ഷപാതം കാണിക്കാം.)</span></li>
   </ol>
 </section>
+
+</div>
+
+<div class="panel" id="p-stats" role="tabpanel" aria-labelledby="t-stats" hidden>
 
 <section class="card">
   <h2>സ്വീകരിക്കൽ test (statistics)</h2>
   <p class="sub">Test കാണുന്നതിന് മുമ്പ് ഉറപ്പിക്കുക: metric, ഏത് candidate vs baseline, കുറഞ്ഞ gain (<code>0.02</code> = 2 പോയിന്റ്).</p>
   <ol class="steps">
-    <li><b>Finalists 1-3 മാത്രം,</b> validation-ൽ തിരഞ്ഞെടുത്തവ. ഒന്നിലധികം ഉണ്ടെങ്കിൽ α-യെ എണ്ണം കൊണ്ട് ഹരിക്കും (Bonferroni): <code>--n-candidates</code>.</li>
+    <li><b>Finalists 1-3 മാത്രം,</b> validation-ൽ തിരഞ്ഞെടുത്തവ. ഒന്നിലധികം ഉണ്ടെങ്കിൽ α-യെ എണ്ണം കൊണ്ട് ഹരിക്കും (Bonferroni): <code>--n-candidates</code> = ഈ test split-ൽ താരതമ്യം ചെയ്യുന്ന finalists-ന്റെ എണ്ണം (പരമാവധി 3), optimizer trials-ന്റെ എണ്ണമല്ല. Trials എണ്ണം decisions.md-ൽ എഴുതുക.</li>
     <li><b>ഓരോ case-ഉം 3 തവണ</b> ഓടിച്ച് ശരാശരി എടുക്കുക. LM cache ഓഫ് ചെയ്യണം, അല്ലെങ്കിൽ മൂന്ന് തവണയും ഒരേ ഉത്തരം കിട്ടും. <code>dspy.LM(..., cache=False)</code> ഉപയോഗിക്കാം.</li>
     <li><b>Paired difference:</b> ഓരോ case-ലും candidate − baseline. Topic അനുസരിച്ച് cluster bootstrap (10,000 resamples) വഴി 95% interval.</li>
     <li><b>തീരുമാനം:</b> ACCEPT (interval-ന്റെ താഴത്തെ അറ്റം കുറഞ്ഞ gain-ന് മുകളിൽ), REJECT (മുഴുവൻ interval പൂജ്യത്തിന് താഴെ), INCONCLUSIVE (data പോരാ; മെച്ചമില്ല എന്നല്ല അർത്ഥം).</li>
     <li><b>Power:</b> Script <code>min_detectable_gain</code> (ഏകദേശം 80% power) പറയും. അത് നമുക്ക് വേണ്ട മെച്ചത്തിലും വലുതാണെങ്കിൽ കൂടുതൽ യഥാർത്ഥ test cases ചേർക്കുക.</li>
-    <li><b>Subgroups</b> report ചെയ്യാം, തീരുമാനത്തിന് ഉപയോഗിക്കരുത്. Test പല തവണ നോക്കിയാൽ അത് validation ആയി മാറും, അപ്പോൾ പുതിയ cases ചേർത്ത് refresh ചെയ്യുക.</li>
+    <li><b>Subgroups</b> report ചെയ്യാം, തീരുമാനത്തിന് ഉപയോഗിക്കരുത്. Test result കണ്ട ശേഷം prompt മാറ്റിയാൽ test unseen അല്ലാതാകും; അപ്പോൾ പുതിയ cases ചേർത്ത് refresh ചെയ്യുക, അല്ലെങ്കിൽ ഫലം "validation" എന്ന് വിളിക്കുക.</li>
   </ol>
   <p class="cap">Errors: <code>Evaluate</code>-ൽ metric error വന്ന case-ന് <code>failure_score</code> (default 0) കിട്ടും, അത് യഥാർത്ഥ തെറ്റാണോ error ആണോ എന്ന് results-ൽ വ്യക്തമല്ല. അതിനാൽ metric-ൽ തന്നെ exceptions പിടിച്ച് <code>"error": true</code> എന്ന് രേഖപ്പെടുത്തുക.</p>
+</section>
 
-  <h2 style="margin-top:18px">DSPy-യിൽ നിന്ന് script-ലേക്ക്</h2>
+</div>
+
+<div class="panel" id="p-scripts" role="tabpanel" aria-labelledby="t-scripts" hidden>
+
+<details class="card"><summary><h2>DSPy-യിൽ നിന്ന് script-ലേക്ക്</h2></summary>
   <pre class="pre">res = dspy.Evaluate(devset=test_set, metric=metric, num_threads=8)(program)
 rows = [{"id": ex.id, "topic": ex.topic,
          "score": float(getattr(sc, "score", sc))}
         for ex, pred, sc in res.results]
 json.dump(rows, open("results/test/baseline.json", "w"))</pre>
-  <p class="cap"><code>results</code> ഓരോന്നും (example, prediction, score) ആണ്, score bool-ഓ <code>Prediction</code>-ഓ ആകാം. 3 repeats ഉണ്ടെങ്കിൽ അവയുടെ rows ഒരേ ഫയലിൽ ചേർക്കുക, script ഒരേ id ഉള്ളവയുടെ ശരാശരി എടുക്കും. ഓരോ row-ലും ഓപ്ഷണൽ <code>"cost"</code> ചേർത്താൽ script ശരാശരി ചെലവും <code>cost_ratio</code>-യും പറയും. ഓടിക്കേണ്ട വിധം: <code>python compare_programs.py baseline.json candidate.json --min-gain 0.02 --n-candidates 2</code></p>
+  <p class="cap"><code>results</code> ഓരോന്നും (example, prediction, score) ആണ്, score bool-ഓ <code>Prediction</code>-ഓ ആകാം. 3 repeats ഉണ്ടെങ്കിൽ അവയുടെ rows ഒരേ ഫയലിൽ ചേർക്കുക, script ഒരേ id ഉള്ളവയുടെ ശരാശരി എടുക്കും. ഓരോ row-ലും <code>"topic"</code> നിർബന്ധമാണ്: ഇല്ലെങ്കിൽ script നിർത്തും (topic ഇല്ലാതെ എല്ലാ cases-ഉം ഒരു cluster ആകും, interval വളരെ ഇടുങ്ങും). ഓരോ row-ലും ഓപ്ഷണൽ <code>"cost"</code> ചേർത്താൽ script ശരാശരി ചെലവും <code>cost_ratio</code>-യും പറയും. ഓടിക്കേണ്ട വിധം: <code>python compare_programs.py baseline.json candidate.json --min-gain 0.02 --n-candidates 2</code></p>
 
-  <h2 style="margin-top:18px">Script: <code>scripts/compare_programs.py</code></h2>
+  </details>
+
+<details class="card"><summary><h2>Script: <code>scripts/compare_programs.py</code></h2></summary>
   <pre class="pre code" id="scriptCode">#!/usr/bin/env python3
 """Compare a candidate program with a baseline on the same test cases.
 
@@ -313,7 +364,12 @@ def load(path):
         per_id[r["id"]].append(float(r["score"]))
         if r.get("cost") is not None:
             per_cost[r["id"]].append(float(r["cost"]))
-        topic[r["id"]] = r.get("topic", "all")
+        if r.get("topic") in (None, ""):
+            sys.exit(f"Row with id {r.get('id')!r} in {path} has no 'topic'. "
+                     "Every row must carry a topic: without it all cases "
+                     "count as one cluster and the interval is far too "
+                     "narrow.")
+        topic[r["id"]] = r["topic"]
         errors += 1 if r.get("error") else 0
     means = {i: float(np.mean(v)) for i, v in per_id.items()}
     costs = {i: float(np.mean(v)) for i, v in per_cost.items()}
@@ -342,6 +398,8 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
     ids = sorted(base_s)
     d = np.array([cand_s[i] - base_s[i] for i in ids])
     topics = np.array([base_topic[i] for i in ids])
+    if any(cand_topic[i] != base_topic[i] for i in ids):
+        sys.exit("The same case id has different topics in the two files.")
 
     uniq = np.unique(topics)
     sum_d = np.array([d[topics == t].sum() for t in uniq])
@@ -371,6 +429,21 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
         "errors_candidate": cand_err,
         "repeats": sorted(base_reps | cand_reps),
     }
+
+    warnings = []
+    if len(uniq) &lt; 20:
+        warnings.append(f"Only {len(uniq)} topics: the cluster bootstrap is "
+                        "unreliable with fewer than about 20 topics; treat "
+                        "the interval as optimistic.")
+    if a / 2 * n_boot &lt; 20:
+        warnings.append(f"--n-candidates {n_candidates} with --n-boot "
+                        f"{n_boot} leaves only {a / 2 * n_boot:.1f} bootstrap "
+                        "samples in each tail, so the interval is unstable. "
+                        "--n-candidates should be the number of finalists "
+                        "compared on unseen data (at most 3), not the number "
+                        "of trials or seeds.")
+    if warnings:
+        out["warnings"] = warnings
 
     if len(base_cost) == len(ids) and len(cand_cost) == len(ids):
         mb = float(np.mean([base_cost[i] for i in ids]))
@@ -440,7 +513,11 @@ if __name__ == "__main__":
     main()</pre>
   <div class="btnrow"><button class="btn" id="copyScriptBtn" type="button">Script copy ചെയ്യുക</button><span id="copyMsg2" role="status"></span></div>
   <p class="cap">McNemar p-value ഒരു cross-check മാത്രമാണ്; cases സ്വതന്ത്രമാണെന്ന് അത് കരുതുന്നു, അതിനാൽ പ്രധാന തീരുമാനം interval നോക്കിയാണ്.</p>
-</section>
+</details>
+
+</div>
+
+<div class="panel" id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
 
 <section class="card">
   <h2>Provider-ഉം output schema-യും പരിശോധിക്കൽ</h2>
@@ -448,7 +525,7 @@ if __name__ == "__main__":
   <ol class="steps">
     <li><b>Docs research:</b> ഏത് parameters (thinking/effort, temperature, top_p, max tokens) ഈ model-ൽ പ്രവർത്തിക്കും, ഏത് അവഗണിക്കും അല്ലെങ്കിൽ error ആകും. <span class="why">(ചില പുതിയ models-ൽ temperature, top_p എന്നിവ അവഗണിക്കപ്പെടുന്നു.)</span></li>
     <li><b>Structured output രീതി:</b> provider-ന്റെ native JSON-schema mode, tool call, അതോ prompt-ൽ schema text മാത്രമോ; schema-യിൽ ഏത് keywords പിന്തുണയ്ക്കുന്നു (description, enum, min/max, pattern, examples). <span class="why">(Provider-ന്റെ strict mode ചില keywords നിരസിക്കുകയോ അവഗണിക്കുകയോ ചെയ്തേക്കാം; ഓരോ provider-ക്കും വ്യത്യസ്തം.)</span></li>
-    <li><b>DSPy adapter:</b> ChatAdapter, JSONAdapter, XMLAdapter ഇവയിൽ ഏത്. <span class="why">(DSPy 3.5.0-ൽ ChatAdapter-ഉം JSONAdapter-ഉം schema-യിലെ class docstring, field description, examples, extra info, min/max എന്നിവ prompt-ൽ ഉൾപ്പെടുത്തി. XMLAdapter ഒന്നും ഉൾപ്പെടുത്തിയില്ല.)</span></li>
+    <li><b>DSPy adapter:</b> ChatAdapter, JSONAdapter, XMLAdapter ഇവയിൽ ഏത്. <span class="why">(DSPy 3.5.0-ൽ default XMLAdapter ആണ്; version pin ചെയ്ത് official docs-ൽ നോക്കുക, ഓർമ്മയിൽ നിന്ന് പറയരുത്. ഞങ്ങളുടെ dummy-LM പരിശോധനയിൽ ChatAdapter-ഉം JSONAdapter-ഉം schema-യിലെ class docstring, field description, examples, min/max എന്നിവ prompt-ൽ ഉൾപ്പെടുത്തി, XMLAdapter ഉൾപ്പെടുത്തിയില്ല. നിങ്ങളുടെ setup-ൽ <code>inspect_history()</code> കൊണ്ട് ഉറപ്പാക്കുക.)</span></li>
     <li><b>ഒരു real call കൊണ്ട് ഉറപ്പാക്കുക:</b> <code>dspy.inspect_history()</code> അല്ലെങ്കിൽ request log നോക്കി instructions, descriptions, examples, constraints, parameters എന്നിവ യഥാർത്ഥത്തിൽ model-ലേക്ക് പോകുന്നുണ്ടോ എന്ന് കാണുക. <span class="why">(Docs-ൽ ഉണ്ടെന്ന് പറഞ്ഞാലും, നമ്മുടെ setup-ൽ പോകുന്നില്ലെങ്കിൽ ഫലമില്ല.)</span></li>
     <li><b>തീരുമാനം:</b> Schema text എത്തുന്നുണ്ടെങ്കിൽ ആ വിവരങ്ങൾ കൂടി ഉപയോഗിച്ച് test ചെയ്യുക (ചുവടെ). എത്തുന്നില്ലെങ്കിൽ എല്ലാ നിയമങ്ങളും Signature instructions-ൽ വച്ച്, Pydantic-ൽ type/enum/ഘടന മാത്രമാക്കി സാധാരണ രീതിയിൽ test ചെയ്യുക. <span class="why">(ഒരേ ജോലി രണ്ടിടത്ത് എഴുതിയാൽ ഏത് ഫലം തന്നു എന്ന് അറിയാൻ പറ്റില്ല.)</span></li>
     <li><b>Schema variants (എത്തുന്നുണ്ടെങ്കിൽ):</b> descriptions ഇല്ലാതെ, നിലവിലുള്ളത്, ചെറിയ നിയമങ്ങൾ ചേർത്തത്, examples ചേർത്തത്, constraints ചേർത്തത്. Descriptions <code>schema_descriptions.json</code>-ൽ വയ്ക്കുക; program തുടങ്ങുമ്പോൾ ഈ ഫയൽ വായിച്ച് Pydantic model/Signature ഉണ്ടാക്കുക, അപ്പോൾ ഒരു candidate = ഒരു ഫയൽ. ഓരോന്നും അതേ validation, acceptance test വഴി. Prompt-ന്റെ അതേ നിയമം: പൊതുവായിരിക്കണം, dataset-ലെ ഉത്തരങ്ങൾ പാടില്ല. <span class="why">(GEPA-യുടെ source പ്രകാരം അത് Signature instructions-ഉം <code>dspy.Flex</code> code-ഉം മാത്രമാണ് മാറ്റുന്നത്, Pydantic descriptions അല്ല. അതിനാൽ candidates agent എഴുതണം, അല്ലെങ്കിൽ custom proposer/standalone <code>gepa</code> ഉപയോഗിക്കണം.)</span></li>
@@ -488,7 +565,7 @@ if __name__ == "__main__":
   </ol>
   <h2 style="margin-top:18px">മറ്റുള്ളവർ ചോദിക്കാവുന്ന ചോദ്യങ്ങൾ: ഉത്തരം എവിടെ</h2>
   <div class="scroll">
-  <table style="min-width:520px">
+  <table>
     <thead><tr><th>ചോദ്യം</th><th>ഉത്തരം കിട്ടുന്നത്</th></tr></thead>
     <tbody>
       <tr><td>ഇത് ശരിക്കും മെച്ചമാണോ?</td><td>ഒറ്റ വരി ഫലം, before/after പട്ടിക (ACCEPT test, interval)</td></tr>
@@ -502,6 +579,10 @@ if __name__ == "__main__":
   </table>
   </div>
 </section>
+
+</div>
+
+<div class="panel" id="p-prompt" role="tabpanel" aria-labelledby="t-prompt" hidden>
 
 <section class="card">
   <h2>Coding agent-ന് കൊടുക്കാവുന്ന പൊതു prompt</h2>
@@ -518,11 +599,11 @@ ROLES
 DATA
 1. Build a JSONL dataset. For every row record: source (real or synthetic) and label_tier (1 = verified by code or a known answer, 2 = generated then reviewed by a human, 3 = assigned by a model only).
 2. Split by topic or cluster, not at random: train 50%, validation 25%, test 25%. No topic may appear in two splits.
-3. Keep the test split in a separate folder. Never open, print or summarize it. Only scripts/eval_test.py may read it. It prints aggregate scores only and writes per-case rows to results/test/, which you must never open; only scripts/compare_programs.py reads those files. Run it only for final candidates.
+3. Keep the test split in a separate folder. Never open, print or summarize it. Only scripts/eval_test.py may read it. It prints aggregate scores only and writes per-case rows to results/test/, which you must never open; only scripts/compare_programs.py reads those files. Run it only for final candidates. The test split is a one-time check: if you look at test results and then change the prompt, the test is no longer unseen. After a change that follows a test result, tell me, and collect fresh test cases before the next acceptance run.
 4. The test split must contain real cases with tier 1 or 2 labels only. Tell me which cases need human review.
 
 METRIC
-5. Return a score plus a short feedback string for each quality dimension, not one number. If an LLM judge is used, check it against human labels on a sample and against a judge from a different model family.
+5. Return a score plus a short feedback string for each quality dimension, not one number. If an LLM judge is used, check it against human labels on a sample and against a judge from a different model family. Use a judge from a different family than the reflection LM and the task LM, and do not show the judge the reference answer or the candidate's identity unless the metric needs it. If the judge disagrees with the human labels more than I accept, fix the metric before optimizing.
 
 PROVIDER AND SCHEMA CHECK (before optimizing)
 6. Research the current official documentation for my provider and model (use web search, not memory). Write down which parameters work (thinking or effort level, temperature, top_p, max tokens), which are ignored or rejected, how structured output is done (native JSON-schema mode, tool call, or schema text in the prompt), and which JSON-schema keywords the provider supports (description, enum, min/max, pattern, examples). Cite the pages in decisions.md.
@@ -530,36 +611,35 @@ PROVIDER AND SCHEMA CHECK (before optimizing)
 8. If schema text (descriptions, examples, constraints) reaches the model, test with it and tune it as a separate component (item 14). If it does not, put all rules in the Signature instructions, keep Pydantic to types, enums and structure, and test normally.
 
 OPTIMIZE
-9. Build the DSPy program (Signature + Module). Use a cheap task LM and a strong reflection LM. Measure the baseline on validation and test.
+9. Pin the DSPy version in requirements and record it in decisions.md (check the current release and its default adapter in the official docs, not from memory). Build the DSPy program (Signature + Module). Also write a plain hand-written prompt as a second baseline, to show what the optimizer adds. Use a cheap task LM and a strong reflection LM. Measure the baselines on validation. Measure on test only through scripts/eval_test.py, in item 17.
 10. Stage A (cheap): run the baseline on the train split and save all trajectories under runs/. Analyze them with code: pass rates, failure modes, common errors. Write a rule list where every rule cites measured counts. Use it as a candidate prompt.
-11. Stage B: run dspy.GEPA starting from the baseline and from the Stage A candidate. Use train for reflection and validation for selection. Start with auto="light". Repeat with 3 seeds.
-12. You may see only aggregate validation scores, never per-example validation outputs. Treat small score swings as noise.
+11. Stage B: run dspy.GEPA starting from the baseline and from the Stage A candidate. Use train for reflection. Split validation into two parts, by topic: val_pareto (used by GEPA for its candidate pool) and val_select (used by you to choose finalists, never shown to GEPA). Start with auto="light". Repeat with 3 different seeds and record them.
+12. You may see only aggregate validation scores, never per-example validation outputs. Treat small score swings as noise. Report the spread across seeds before claiming a gain.
 13. Prompt rules must be general. Never put specific answers, names, numbers or facts from the dataset into the prompt, and never copy phrases from the labels. Every rule must make sense for inputs you have not seen.
 14. Only if item 8 says schema text reaches the model: keep the field descriptions in schema_descriptions.json, separate from the Signature instructions, and build the Pydantic model or Signature from that file when the program starts. The built-in DSPy optimizers do not change them, so write candidate variants yourself (no descriptions, current, rules added, examples added, constraints added), or use a custom GEPA proposer, and run each candidate through the same validation and acceptance test. The same rule as item 13 applies: nothing specific to the dataset. Watch the added token cost.
 15. Keep every candidate prompt with its scores and traces under runs/, plus lessons.md with what worked and what did not. Read them selectively when proposing changes. Keep decisions.md as described in item 22.
 
 REVIEW AND ACCEPT
 16. The reviewer checks the best candidate for memorized answers or specific facts (including any text copied from the train labels), prompt length and token cost, and rules that only fit one topic.
-17. Run scripts/eval_test.py for the baseline and each finalist (at most 3, chosen on validation). Run every case 3 times with the LM cache disabled, and save per-case rows (id, topic, score, error) from the dspy.Evaluate results under results/test/. Then run scripts/compare_programs.py (provided by me) for each finalist against the baseline with --min-gain 0.02 and --n-candidates set to the number of finalists. Accept a candidate only if it prints ACCEPT. If it prints INCONCLUSIVE, say so plainly (it does not mean there is no difference) and tell me how many more real test cases are needed, using min_detectable_gain. Also report error counts, the train-to-test gap, the spread across seeds, and aggregate scores per difficulty or topic group (for information only, never for the decision).
+17. Run scripts/eval_test.py for the baseline and each finalist (at most 3, chosen on validation). Run every case 3 times with the LM cache disabled, and save per-case rows (id, topic, score, error) from the dspy.Evaluate results under results/test/. Then run scripts/compare_programs.py (provided by me) for each finalist against the baseline with --min-gain 0.02 and --n-candidates set to the number of finalists compared on this test split (at most 3), not the number of optimizer trials. Log the trial count in decisions.md. Accept a candidate only if it prints ACCEPT. If it prints INCONCLUSIVE, say so plainly (it does not mean there is no difference) and tell me how many more real test cases are needed, using min_detectable_gain. Also report error counts, the train-to-test gap, the spread across seeds, and aggregate scores per difficulty or topic group (for information only, never for the decision).
 
 CONFIGURATION (only after a prompt has been accepted)
 18. Using the provider facts from item 6, take only the settings that work for this model: thinking or effort level, temperature, top_p, model size, number of samples per question. Using the accepted prompt, run each supported setting on validation: 3 repeats, LM cache disabled. Save per-case rows (id, topic, score, error, cost) under results/val/, where cost includes thinking tokens. Also record latency.
-19. Take the best-scoring setting as the reference. For each cheaper setting run scripts/compare_programs.py reference.json cheaper.json --noninferior-margin 0.01 --n-candidates N, where N is the number of settings compared. Choose the cheapest setting that prints NON_INFERIOR. If the cheaper settings print INCONCLUSIVE, do not silently pick the expensive one: tell me how many more validation cases are needed.
+19. Take the best-scoring setting as the reference. For each cheaper setting run scripts/compare_programs.py reference.json cheaper.json --noninferior-margin 0.01 --n-candidates N, where N is the number of cheaper settings compared on this data. Choose the cheapest setting that prints NON_INFERIOR. If the cheaper settings print INCONCLUSIVE, do not silently pick the expensive one: tell me how many more validation cases are needed.
 20. Try a cascade: run the cheapest setting first and escalate to a stronger one only when a check fails (the output fails validation, repeated samples disagree, or confidence is low). Tune the escalation rule on validation. Report the share of cases escalated and the average cost. Use thinking or high effort only where cheaper options are shown to be worse. For a multi-step program, choose the setting for each module separately.
-21. Re-measure the prompt under the chosen setting; rules written for one setting may not help in another. Then, once only, run the test split for the chosen prompt and setting against the original baseline (the ACCEPT rule from item 17) and against the reference setting (NON_INFERIOR), and report cost_ratio.
+21. Re-measure the prompt under the chosen setting; rules written for one setting may not help in another. Then, once only, run the test split for the chosen prompt and setting against the original baseline (the ACCEPT rule from item 17, with fresh test cases if the test split was already used for a decision in item 17) and against the reference setting (NON_INFERIOR), and report cost_ratio.
 
 DECISIONS AND REPORT
 22. Keep decisions.md up to date as you work. For every choice (data split, metric, optimizer, prompt, setting): the decision, the alternatives tried, the evidence (file names and numbers produced by scripts), and the reason in plain words that someone who was not involved can follow. Include rejected options and INCONCLUSIVE results.
 23. At the end, write scripts/make_report.py that reads results/*.json, results.csv and decisions.md and builds report.html: one self-contained file that opens in a browser without internet. Sections: (a) the result in one line: decision, gain with its 95% interval, cost change, recommendation; (b) what was done, in one paragraph; (c) before/after table: score, interval, cost per case, latency; (d) score-versus-cost chart of every setting tried, with the chosen one marked; (e) a why-table built from decisions.md; (f) options tried and rejected; (g) limits and risks: number of test cases and topics, label tiers, errors, train-to-test gap, seed spread, how representative the data is; (h) how to rerun: commands, versions, seeds, models. Every number must be read from result files by the script, never typed by hand. Do not hide negative or inconclusive results. Tell me the path of report.html.
 
 NEW DATA
-24. When I add instances: put about 80% into train and validation and about 20% into test, keeping topics together. Update the prompt with small itemized rule changes instead of rewriting the whole prompt. Re-run the whole suite and list regressions (cases that passed before and fail now). Log every run in results.csv (date, models, scores, cost). Regenerate report.html.
+24. When I add instances: put about 80% into train and validation and about 20% into test, keeping topics together. Check new cases for near-duplicates of existing train cases (n-gram overlap) before assigning splits, so no near-copy leaks across splits. Update the prompt with small itemized rule changes instead of rewriting the whole prompt. Re-run the whole suite and list regressions (cases that passed before and fail now). Log every run in results.csv (date, models, scores, cost). Regenerate report.html.
 25. Never change test cases or labels without telling me.</pre>
   <div class="btnrow"><button class="btn" id="copyBtn" type="button">Prompt copy ചെയ്യുക</button><span id="copyMsg" role="status"></span></div>
 </section>
 
-<section class="card src">
-  <h2>Sources</h2>
+<details class="card src" open><summary><h2>Sources</h2></summary>
   <a href="https://arxiv.org/abs/2609.26261">Coding Agents are Strong Prompt Optimizers (CASD)</a>
   <a href="https://arxiv.org/abs/2608.06714">The Optimizer Is the Agent (ReASearch)</a>
   <a href="https://arxiv.org/abs/2603.28052">Meta-Harness: End-to-End Optimization of Model Harnesses</a>
@@ -574,7 +654,7 @@ NEW DATA
   <a href="https://arxiv.org/abs/2610.34491">What Effort Level Should I Choose? On the Economics of Reasoning Effort in LLM Agents</a>
   <a href="https://docs.anthropic.com/en/docs/build-with-claude/extended-thinking">Anthropic: Extended thinking</a>
   <a href="https://openrouter.ai/docs/cookbook/evaluate-and-optimize/model-migrations/claude-5-sonnet">OpenRouter: Claude 5 Sonnet migration guide (sampling parameters ignored, adaptive thinking)</a>
-</section>
+</details>
 
 </div>
 
@@ -652,11 +732,19 @@ charts.forEach(c => {
 });
 
 const tabs = document.querySelectorAll('.tab');
+const NAMES = ['overview','compare','loop','stats','scripts','setup','prompt'];
+const OLD = {workflow:'loop'};
+document.querySelectorAll('table').forEach(t => {
+  const hs = [...t.querySelectorAll('thead th')].map(x => x.textContent.trim());
+  if (!hs.length) return;
+  t.classList.add('stack');
+  t.querySelectorAll('tbody tr').forEach(r => [...r.children].forEach((c, i) => c.setAttribute('data-label', hs[i] || '')));
+});
 function showTab(name){
-  if (name !== 'compare' && name !== 'workflow') name = 'compare';
+  name = OLD[name] || name;
+  if (!NAMES.includes(name)) name = 'overview';
   tabs.forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
-  document.getElementById('p-compare').hidden = name !== 'compare';
-  document.getElementById('p-workflow').hidden = name !== 'workflow';
+  NAMES.forEach(n => { document.getElementById('p-' + n).hidden = n !== name; });
   hideTip();
 }
 tabs.forEach(t => t.addEventListener('click', () => {
