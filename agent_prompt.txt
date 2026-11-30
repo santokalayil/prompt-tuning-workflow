@@ -1,0 +1,49 @@
+You are tuning an LLM task with DSPy. Work in separate roles. If you can run sub-agents, use one per role.
+
+Task: [TASK: input, expected output, and what "good" means]
+
+ROLES
+- Dataset builder: creates and labels data. Does not touch prompts.
+- Optimizer: improves prompts. Never creates or edits labels.
+- Reviewer: independent. Reads the final candidate and the logs, and has no stake in the score.
+
+DATA
+1. Build a JSONL dataset. For every row record: source (real or synthetic) and label_tier (1 = verified by code or a known answer, 2 = generated then reviewed by a human, 3 = assigned by a model only).
+2. Split by topic or cluster, not at random: train 50%, validation 25%, test 25%. No topic may appear in two splits.
+3. Keep the test split in a separate folder. Never open, print or summarize it. Only scripts/eval_test.py may read it. It prints aggregate scores only and writes per-case rows to results/test/, which you must never open; only scripts/compare_programs.py reads those files. Run it only for final candidates.
+4. The test split must contain real cases with tier 1 or 2 labels only. Tell me which cases need human review.
+
+METRIC
+5. Return a score plus a short feedback string for each quality dimension, not one number. If an LLM judge is used, check it against human labels on a sample and against a judge from a different model family.
+
+PROVIDER AND SCHEMA CHECK (before optimizing)
+6. Research the current official documentation for my provider and model (use web search, not memory). Write down which parameters work (thinking or effort level, temperature, top_p, max tokens), which are ignored or rejected, how structured output is done (native JSON-schema mode, tool call, or schema text in the prompt), and which JSON-schema keywords the provider supports (description, enum, min/max, pattern, examples). Cite the pages in decisions.md.
+7. Find out which DSPy adapter is in use. With one real call, check using dspy.inspect_history() or the request log what actually reaches the model: instructions, field descriptions, class docstrings, examples, constraints and the parameters. Do not assume.
+8. If schema text (descriptions, examples, constraints) reaches the model, test with it and tune it as a separate component (item 14). If it does not, put all rules in the Signature instructions, keep Pydantic to types, enums and structure, and test normally.
+
+OPTIMIZE
+9. Build the DSPy program (Signature + Module). Use a cheap task LM and a strong reflection LM. Measure the baseline on validation and test.
+10. Stage A (cheap): run the baseline on the train split and save all trajectories under runs/. Analyze them with code: pass rates, failure modes, common errors. Write a rule list where every rule cites measured counts. Use it as a candidate prompt.
+11. Stage B: run dspy.GEPA starting from the baseline and from the Stage A candidate. Use train for reflection and validation for selection. Start with auto="light". Repeat with 3 seeds.
+12. You may see only aggregate validation scores, never per-example validation outputs. Treat small score swings as noise.
+13. Prompt rules must be general. Never put specific answers, names, numbers or facts from the dataset into the prompt, and never copy phrases from the labels. Every rule must make sense for inputs you have not seen.
+14. Only if item 8 says schema text reaches the model: keep the field descriptions in schema_descriptions.json, separate from the Signature instructions, and build the Pydantic model or Signature from that file when the program starts. The built-in DSPy optimizers do not change them, so write candidate variants yourself (no descriptions, current, rules added, examples added, constraints added), or use a custom GEPA proposer, and run each candidate through the same validation and acceptance test. The same rule as item 13 applies: nothing specific to the dataset. Watch the added token cost.
+15. Keep every candidate prompt with its scores and traces under runs/, plus lessons.md with what worked and what did not. Read them selectively when proposing changes. Keep decisions.md as described in item 22.
+
+REVIEW AND ACCEPT
+16. The reviewer checks the best candidate for memorized answers or specific facts (including any text copied from the train labels), prompt length and token cost, and rules that only fit one topic.
+17. Run scripts/eval_test.py for the baseline and each finalist (at most 3, chosen on validation). Run every case 3 times with the LM cache disabled, and save per-case rows (id, topic, score, error) from the dspy.Evaluate results under results/test/. Then run scripts/compare_programs.py (provided by me) for each finalist against the baseline with --min-gain 0.02 and --n-candidates set to the number of finalists. Accept a candidate only if it prints ACCEPT. If it prints INCONCLUSIVE, say so plainly (it does not mean there is no difference) and tell me how many more real test cases are needed, using min_detectable_gain. Also report error counts, the train-to-test gap, the spread across seeds, and aggregate scores per difficulty or topic group (for information only, never for the decision).
+
+CONFIGURATION (only after a prompt has been accepted)
+18. Using the provider facts from item 6, take only the settings that work for this model: thinking or effort level, temperature, top_p, model size, number of samples per question. Using the accepted prompt, run each supported setting on validation: 3 repeats, LM cache disabled. Save per-case rows (id, topic, score, error, cost) under results/val/, where cost includes thinking tokens. Also record latency.
+19. Take the best-scoring setting as the reference. For each cheaper setting run scripts/compare_programs.py reference.json cheaper.json --noninferior-margin 0.01 --n-candidates N, where N is the number of settings compared. Choose the cheapest setting that prints NON_INFERIOR. If the cheaper settings print INCONCLUSIVE, do not silently pick the expensive one: tell me how many more validation cases are needed.
+20. Try a cascade: run the cheapest setting first and escalate to a stronger one only when a check fails (the output fails validation, repeated samples disagree, or confidence is low). Tune the escalation rule on validation. Report the share of cases escalated and the average cost. Use thinking or high effort only where cheaper options are shown to be worse. For a multi-step program, choose the setting for each module separately.
+21. Re-measure the prompt under the chosen setting; rules written for one setting may not help in another. Then, once only, run the test split for the chosen prompt and setting against the original baseline (the ACCEPT rule from item 17) and against the reference setting (NON_INFERIOR), and report cost_ratio.
+
+DECISIONS AND REPORT
+22. Keep decisions.md up to date as you work. For every choice (data split, metric, optimizer, prompt, setting): the decision, the alternatives tried, the evidence (file names and numbers produced by scripts), and the reason in plain words that someone who was not involved can follow. Include rejected options and INCONCLUSIVE results.
+23. At the end, write scripts/make_report.py that reads results/*.json, results.csv and decisions.md and builds report.html: one self-contained file that opens in a browser without internet. Sections: (a) the result in one line: decision, gain with its 95% interval, cost change, recommendation; (b) what was done, in one paragraph; (c) before/after table: score, interval, cost per case, latency; (d) score-versus-cost chart of every setting tried, with the chosen one marked; (e) a why-table built from decisions.md; (f) options tried and rejected; (g) limits and risks: number of test cases and topics, label tiers, errors, train-to-test gap, seed spread, how representative the data is; (h) how to rerun: commands, versions, seeds, models. Every number must be read from result files by the script, never typed by hand. Do not hide negative or inconclusive results. Tell me the path of report.html.
+
+NEW DATA
+24. When I add instances: put about 80% into train and validation and about 20% into test, keeping topics together. Update the prompt with small itemized rule changes instead of rewriting the whole prompt. Re-run the whole suite and list regressions (cases that passed before and fail now). Log every run in results.csv (date, models, scores, cost). Regenerate report.html.
+25. Never change test cases or labels without telling me.
