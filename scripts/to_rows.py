@@ -21,22 +21,27 @@ Examples:
   python to_rows.py counts.jsonl --id-col id --passes-col passes \
       --trials-col n --topic-regex '^([a-z]+)-' --out base.json
 
-Optional: --error-col (true = infrastructure/runner error, written as
-"error": true), --cost-col. Rows without a topic stop the script, as in
-compare_programs.py.
+Optional: --error-col (true = infrastructure error such as a timeout or
+429, written as "error": true, "error_kind": "infrastructure", so
+compare_programs.py leaves it out), --cost-col, --status-col (only rows
+whose status is "confirmed" are kept; the others are counted and listed
+as skipped). Rows without a topic stop the script, as in
+compare_programs.py. An empty pass/fail or score cell stops the script:
+it is never read as a failure.
 """
 import argparse
 import csv
+from collections import Counter
 import json
 import re
 import sys
 
 TRUE = {"1", "true", "t", "yes", "y", "pass", "passed", "ok"}
-FALSE = {"0", "false", "f", "no", "n", "fail", "failed", ""}
+FALSE = {"0", "false", "f", "no", "n", "fail", "failed"}
 
 
 def read_rows(path):
-    with open(path, encoding="utf-8", newline="") as f:
+    with open(path, encoding="utf-8-sig", newline="") as f:
         if path.lower().endswith((".jsonl", ".ndjson")):
             return [json.loads(x) for x in f if x.strip()]
         return list(csv.DictReader(f))
@@ -66,6 +71,7 @@ def main():
     ap.add_argument("--trials-col")
     ap.add_argument("--error-col")
     ap.add_argument("--cost-col")
+    ap.add_argument("--status-col")
     a = ap.parse_args()
 
     ways = [bool(a.score_col), bool(a.passed_col),
@@ -76,9 +82,23 @@ def main():
     if bool(a.topic_col) == bool(a.topic_regex):
         sys.exit("give exactly one of: --topic-col, --topic-regex")
     rx = re.compile(a.topic_regex) if a.topic_regex else None
+    if rx and rx.groups < 1:
+        sys.exit("--topic-regex needs one capture group, for example "
+                 "'^(REQ-\\d+)'")
 
-    out = []
+    out, skipped = [], Counter()
     for n, r in enumerate(read_rows(a.infile), 1):
+        for col in (a.id_col, a.topic_col, a.score_col, a.passed_col,
+                    a.passes_col, a.trials_col, a.error_col,
+                    a.status_col):
+            if col and col not in r:
+                sys.exit(f"row {n}: no column {col!r}; columns are "
+                         f"{sorted(r)}")
+        if a.status_col:
+            st = str(r[a.status_col]).strip().lower() or "confirmed"
+            if st != "confirmed":
+                skipped[st] += 1
+                continue
         cid = str(r[a.id_col])
         if rx:
             m = rx.search(cid)
@@ -90,6 +110,8 @@ def main():
             if not topic:
                 sys.exit(f"row {n}: empty topic for id {cid!r}")
         if a.score_col:
+            if str(r[a.score_col]).strip() in ("", "None", "null"):
+                sys.exit(f"row {n}: empty score for {cid!r}")
             score = float(r[a.score_col])
         elif a.passed_col:
             score = 1.0 if as_bool(r[a.passed_col], a.passed_col, n) else 0.0
@@ -98,14 +120,19 @@ def main():
             if t <= 0:
                 sys.exit(f"row {n}: {a.trials_col} must be > 0 for {cid!r}")
             score = float(r[a.passes_col]) / t
-        row = {"id": cid, "topic": topic, "score": score,
-               "error": bool(a.error_col and as_bool(
-                   r.get(a.error_col, False), a.error_col, n))}
+        is_err = bool(a.error_col and as_bool(r[a.error_col], a.error_col,
+                                              n))
+        row = {"id": cid, "topic": topic, "score": score, "error": is_err}
+        if is_err:
+            row["error_kind"] = "infrastructure"
         if a.cost_col and str(r.get(a.cost_col, "")).strip() != "":
             row["cost"] = float(r[a.cost_col])
         out.append(row)
     with open(a.out, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
+    if skipped:
+        print("skipped (not confirmed): " +
+              ", ".join(f"{k}={v}" for k, v in skipped.items()))
     cases = len({x["id"] for x in out})
     topics = len({x["topic"] for x in out})
     print(f"wrote {len(out)} rows: {cases} cases in {topics} topics -> "

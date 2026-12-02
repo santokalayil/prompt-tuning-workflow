@@ -46,6 +46,8 @@ RED = PatternFill("solid", fgColor="FFC7CE")
 HEAD = PatternFill("solid", fgColor="D9E1F2")
 BOLD = Font(bold=True)
 COMPARABLE = ("baseline", "full", "verify")   # whole-set runs only
+UNDONE = ("reverted", "rejected")
+LOG_DIR = "."
 
 
 def header(ws, row, names):
@@ -61,8 +63,11 @@ def widths(ws, ws_widths):
 
 def reasons_for(entry):
     """Distinct failure reasons from the run file, if it still exists."""
-    path = entry.get("run_file")
-    if not path or not os.path.exists(path):
+    for path in (entry.get("run_file_abs"), entry.get("run_file"),
+                 os.path.join(LOG_DIR, entry.get("run_file") or "")):
+        if path and os.path.isfile(path):
+            break
+    else:
         return {}
     with open(path, encoding="utf-8") as f:
         rows = json.load(f)
@@ -88,6 +93,8 @@ def main():
     ap.add_argument("--open-item", action="append", default=[])
     a = ap.parse_args()
 
+    global LOG_DIR
+    LOG_DIR = os.path.dirname(os.path.abspath(a.log))
     log = read_log(a.log)
     if not log:
         sys.exit("log is empty")
@@ -99,7 +106,8 @@ def main():
     ws.title = "Summary"
     ws["A1"] = a.title
     ws["A1"].font = Font(bold=True, size=14)
-    whole = [e for e in log if e["kind"] in COMPARABLE]
+    whole = [e for e in log if e["kind"] in COMPARABLE
+             and e.get("outcome") not in UNDONE and e["mean"] is not None]
     if len(whole) >= 2:
         first, last = whole[0], whole[-1]
         head = (f"Whole-set mean {first['mean']:.3f} (iteration "
@@ -110,8 +118,9 @@ def main():
     else:
         head = "No whole-set run in the log yet."
     total_drops = sum(len(d) for d in drops)
-    head += (f" Cases that got worse at some point: {total_drops}. "
-             "Means count error trials as 0; see the error column.")
+    head += (f" Cases that got worse at some point (candidate regressions, "
+             f"confirm by rerun): {total_drops}. Means leave out "
+             "infrastructure-error trials; see the errors column.")
     ws["A2"] = head
     ws["A2"].alignment = Alignment(wrap_text=True, vertical="top")
     ws.merge_cells("A2:I2")
@@ -122,7 +131,8 @@ def main():
     header(ws, 4, names)
     for i, (e, d) in enumerate(zip(log, drops), 5):
         vals = [e["n"], e["date"], e["kind"], e["label"], e["trials"],
-                e["errors"], e["mean"], len(d), e.get("outcome") or NA]
+                e["errors"], NA if e["mean"] is None else e["mean"],
+                len(d), e.get("outcome") or NA]
         for c, v in enumerate(vals, 1):
             ws.cell(row=i, column=c, value=v)
     last_row = 4 + len(log)
@@ -152,8 +162,9 @@ def main():
 
     ws.cell(row=sent_row, column=1, value="What happened").font = BOLD
     for k, (e, d) in enumerate(zip(log, drops), sent_row + 1):
+        mean = "n/a" if e["mean"] is None else f"{e['mean']:.3f}"
         text = (f"Iteration {e['n']} ({e['kind']}): {e['label']}. Mean "
-                f"{e['mean']:.3f} over {e['trials']} trials, {e['errors']} "
+                f"{mean} over {e['trials']} trials, {e['errors']} "
                 f"errors, {len(d)} cases dropped. Outcome: "
                 f"{e.get('outcome') or NA}.")
         ws.cell(row=k, column=1, value=text)
@@ -166,9 +177,9 @@ def main():
 
     # ---- Iterations
     ws = wb.create_sheet("Iterations")
-    cols = ["n", "date", "kind", "label", "run_file", "prompt_hash",
-            "trials", "errors", "mean", "outcome", "notes",
-            "updated_cases"]
+    cols = ["n", "date", "kind", "label", "run_file", "model", "prompt_hash",
+            "repeats", "cases_n", "trials", "errors", "mean", "targets",
+            "outcome", "notes", "updated_cases"]
     header(ws, 1, cols)
     for r, e in enumerate(log, 2):
         for c, k in enumerate(cols, 1):
@@ -176,7 +187,7 @@ def main():
             if isinstance(v, list):
                 v = ", ".join(v)
             ws.cell(row=r, column=c, value=v if v not in (None, "") else NA)
-    widths(ws, [5, 12, 10, 30, 34, 16, 8, 8, 8, 14, 40, 20])
+    widths(ws, [5, 12, 10, 30, 34, 16, 16, 8, 8, 8, 8, 8, 24, 14, 40, 20])
 
     # ---- Changes
     ws = wb.create_sheet("Changes")

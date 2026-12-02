@@ -154,7 +154,7 @@ details.card[open]>summary{margin-bottom:8px}
     <li><b>താരതമ്യം:</b> GEPA vs MIPROv2, CASD vs GEPA, പട്ടിക, ഉറവിടങ്ങൾ.</li>
     <li><b>ലൂപ്പ്:</b> Coding agent-ന്റെ ഘട്ടങ്ങൾ ക്രമത്തിൽ.</li>
     <li><b>സ്വീകരിക്കൽ:</b> Prompt സ്വീകരിക്കാനുള്ള statistical test.</li>
-    <li><b>Scripts:</b> DSPy-യിൽ നിന്ന് rows എടുക്കൽ, compare_programs.py (copy ബട്ടണോടെ).</li>
+    <li><b>Scripts:</b> DSPy-യിൽ നിന്ന് rows എടുക്കൽ, compare_programs.py (copy ബട്ടണോടെ), ബാക്കി scripts-ന്റെ പട്ടിക.</li>
     <li><b>Setup:</b> Provider/schema പരിശോധന, configuration tuning, വിശദീകരണ റിപ്പോർട്ട്.</li>
     <li><b>Prompt:</b> Coding agent-ന് കൊടുക്കാവുന്ന prompt, ഉറവിടങ്ങൾ.</li>
   </ol>
@@ -273,17 +273,17 @@ details.card[open]>summary{margin-bottom:8px}
     <li><b>Metric:</b> Score-ഉം, ഓരോ quality dimension-ന്റെ feedback text-ഉം. <span class="why">(ഒരു number-ലേക്ക് ചുരുക്കിയപ്പോൾ held-out transfer നെഗറ്റീവ് ആയി.)</span></li>
     <li><b>Provider-ഉം schema-യും:</b> Tuning തുടങ്ങും മുമ്പ് provider, model, DSPy adapter എന്നിവയുടെ ഇപ്പോഴത്തെ docs വായിച്ച്, ഒരു test call കൊണ്ട് യഥാർത്ഥത്തിൽ model-ലേക്ക് എന്ത് പോകുന്നു എന്ന് ഉറപ്പാക്കുക. Schema-യിലെ descriptions/examples/constraints എത്തുന്നുണ്ടെങ്കിൽ അവ കൂടി test ചെയ്യുക, ഇല്ലെങ്കിൽ സാധാരണ രീതിയിൽ. ചുവടെയുള്ള കാർഡ് കാണുക. <span class="why">(Docs മാറിക്കൊണ്ടിരിക്കും, adapter അനുസരിച്ച് schema text prompt-ൽ എത്തണമെന്നില്ല; എത്താത്ത text ട്യൂൺ ചെയ്യുന്നത് വെറുതെയാണ്.)</span></li>
     <li><b>Baseline:</b> DSPy version pin ചെയ്ത് decisions.md-ൽ രേഖപ്പെടുത്തുക. DSPy program (Signature + Module) എഴുതി validation-ൽ score എടുക്കുക, കൂടെ കൈകൊണ്ട് എഴുതിയ ഒരു സാധാരണ prompt രണ്ടാമത്തെ baseline ആയി. <span class="why">(Optimizer എത്ര കൂട്ടി എന്ന് കാണിക്കാൻ.)</span> Test set-ൽ score എടുക്കുന്നത് ഘട്ടം "സ്വീകരിക്കൽ" വഴി മാത്രം.</li>
-    <li><b>Stage A:</b> Baseline logs കോഡ് കൊണ്ട് വിശകലനം ചെയ്ത്, ഓരോ rule-ഉം അളന്ന എണ്ണങ്ങൾ ഉദ്ധരിച്ച് എഴുതുന്നു. ഇത് ഒരു candidate prompt. <span class="why">(ഒരു pass-ന് ഏകദേശം $1.60; rollouts വേണ്ട.)</span></li>
+    <li><b>Stage A:</b> Baseline logs കോഡ് കൊണ്ട് വിശകലനം ചെയ്ത്, ഓരോ rule-ഉം അളന്ന എണ്ണങ്ങൾ ഉദ്ധരിച്ച് എഴുതുന്നു. ഇത് ഒരു candidate prompt. <span class="why">(CASD paper-ന്റെ കണക്ക്: ഒരു pass-ന് ഏകദേശം $1.60; rollouts വേണ്ട.)</span></li>
     <li><b>Stage B:</b> GEPA ഓടിക്കുന്നു (baseline-ൽ നിന്നും Stage A candidate-ൽ നിന്നും), 3 വ്യത്യസ്ത seeds (record ചെയ്യുക). Validation topic അനുസരിച്ച് രണ്ടായി: <code>val_pareto</code> GEPA-ക്ക്, <code>val_select</code> finalists തിരഞ്ഞെടുക്കാൻ മാത്രം (GEPA കാണില്ല). Agent validation-ന്റെ aggregate score മാത്രം കാണുന്നു, rules പൊതുവായിരിക്കണം. <span class="why">(Per-example validation കാണിച്ചാൽ overfitting; dataset-ലെ ഉത്തരങ്ങൾ prompt-ൽ കയറിയാൽ പുതിയ inputs-ന് ഗുണമില്ല.)</span></li>
     <li><b>Schema descriptions:</b> അവ model-ലേക്ക് എത്തുന്നുണ്ടെങ്കിൽ <code>schema_descriptions.json</code> ആയി instructions-ൽ നിന്ന് വേർതിരിച്ച് candidates ആയി ട്യൂൺ ചെയ്യുക; ഓരോന്നും അതേ validation, acceptance test വഴി. <span class="why">(DSPy-യുടെ built-in optimizers Pydantic descriptions മാറ്റില്ല.)</span></li>
     <li><b>Memory:</b> <code>runs/</code>-ൽ എല്ലാ candidate prompts, scores, traces, കൂടാതെ <code>lessons.md</code>. <span class="why">(സംഗ്രഹങ്ങളേക്കാൾ മുഴുവൻ logs വായിക്കുമ്പോൾ agent-ന്റെ diagnosis നന്നാകും.)</span></li>
     <li><b>Decision log:</b> <code>decisions.md</code>-ൽ ഓരോ തീരുമാനത്തിനും: എന്ത് തിരഞ്ഞെടുത്തു, വേറെ എന്തൊക്കെ പരീക്ഷിച്ചു, തെളിവ് (script ഉണ്ടാക്കിയ ഫയലും സംഖ്യകളും), കാരണം. തള്ളിയവയും INCONCLUSIVE ഫലങ്ങളും ഉൾപ്പെടെ. <span class="why">(പിന്നീട് "എന്തുകൊണ്ട്" എന്ന് ചോദിച്ചാൽ ഓർമ്മയിൽ നിന്നല്ല, രേഖയിൽ നിന്ന് ഉത്തരം പറയാൻ.)</span></li>
     <li><b>Review:</b> Reviewer agent മികച്ച candidate-ൽ memorized content, നീളം, ഒരു topic-ന് മാത്രം യോജിക്കുന്ന rules എന്നിവ പരിശോധിക്കുന്നു.</li>
-    <li><b>സ്വീകരിക്കൽ:</b> Finalists (പരമാവധി 3) baseline-മായി താരതമ്യം, ചുവടെയുള്ള statistics കാർഡ് പ്രകാരം. Script ACCEPT പറഞ്ഞാൽ മാത്രം സ്വീകരിക്കുക. <span class="why">(Test cases-ലെ യാദൃച്ഛികതയെ യഥാർത്ഥ മെച്ചമായി തെറ്റിദ്ധരിക്കാതിരിക്കാൻ.)</span></li>
-    <li><b>Configuration tuning:</b> Prompt സ്വീകരിച്ച ശേഷം validation-ൽ thinking/effort, temperature/top_p (model അനുവദിക്കുന്നെങ്കിൽ), model വലുപ്പം എന്നിവ അളന്ന്, ഏറ്റവും നല്ലതിനേക്കാൾ statistically മോശമല്ലാത്ത ഏറ്റവും ചെലവു കുറഞ്ഞ setting തിരഞ്ഞെടുക്കുന്നു. ഉറപ്പില്ലാത്ത case-കൾക്ക് മാത്രം ഉയർന്ന effort (escalation). വിശദാംശം ചുവടെയുള്ള കാർഡിൽ. <span class="why">(Thinking ചെലവ് കൂട്ടും, ഗുണം task-നെ ആശ്രയിക്കും; അളക്കാതെ ഉയർന്ന setting എടുക്കരുത്.)</span></li>
+    <li><b>Configuration tuning:</b> Finalists-ൽ മുന്നിൽ നിൽക്കുന്നതിന്, validation-ൽ മാത്രം (test തൊടാതെ), thinking/effort, temperature/top_p (model അനുവദിക്കുന്നെങ്കിൽ), model വലുപ്പം എന്നിവ അളന്ന്, ഏറ്റവും നല്ലതിനേക്കാൾ statistically മോശമല്ലാത്ത ഏറ്റവും ചെലവു കുറഞ്ഞ setting തിരഞ്ഞെടുക്കുന്നു. ഉറപ്പില്ലാത്ത case-കൾക്ക് മാത്രം ഉയർന്ന effort (escalation). വിശദാംശം ചുവടെയുള്ള കാർഡിൽ. <span class="why">(Thinking ചെലവ് കൂട്ടും, ഗുണം task-നെ ആശ്രയിക്കും; അളക്കാതെ ഉയർന്ന setting എടുക്കരുത്.)</span></li>
+    <li><b>സ്വീകരിക്കൽ (test ഒറ്റ തവണ, അവസാനം):</b> തിരഞ്ഞെടുത്ത prompt + configuration (പരമാവധി 3 finalists) baseline-മായി താരതമ്യം, ചുവടെയുള്ള statistics കാർഡ് പ്രകാരം. Script ACCEPT പറഞ്ഞാൽ മാത്രം സ്വീകരിക്കുക. <span class="why">(Test cases-ലെ യാദൃച്ഛികതയെ യഥാർത്ഥ മെച്ചമായി തെറ്റിദ്ധരിക്കാതിരിക്കാൻ.)</span></li>
     <li><b>Report:</b> അവസാനം <code>report.html</code>: ഒറ്റ ഫയലായി ബ്രൗസറിൽ തുറന്ന് കാണാവുന്ന റിപ്പോർട്ട്. സംഖ്യകൾ result ഫയലുകളിൽ നിന്ന് script ഉണ്ടാക്കുന്നു. <span class="why">(നമുക്കും മറ്റുള്ളവർക്കും ഫലവും കാരണവും ഒരിടത്ത് കാണണം; കൈകൊണ്ട് എഴുതിയ സംഖ്യകൾ തെറ്റാം.)</span></li>
     <li><b>പുതിയ instances:</b> 80% train/validation-ലേക്ക്, 20% test-ലേക്ക് (topic ഒരുമിച്ച്). Prompt ചെറിയ itemized rule updates വഴി മാറ്റുക, മുഴുവൻ suite വീണ്ടും ഓടിച്ച് regressions നോക്കുക, scores log ചെയ്യുക. പുതിയ cases split-ലേക്ക് ഇടും മുമ്പ് train cases-ന്റെ near-duplicate ആണോ എന്ന് n-gram overlap കൊണ്ട് നോക്കുക. <span class="why">(മുഴുവൻ rewrite ചെയ്യുന്നത് വിവരങ്ങൾ ചുരുക്കി നഷ്ടപ്പെടുത്തും.)</span></li>
-    <li><b>LLM judge</b> ഉണ്ടെങ്കിൽ human labels-ഉം മറ്റൊരു model family-യുടെ judge-ഉം വച്ച് check ചെയ്യുക; judge task LM-ൽ നിന്നും reflection LM-ൽ നിന്നും വേറൊരു family ആയിരിക്കണം. <span class="why">(Judge സ്വന്തം output-നോട് പക്ഷപാതം കാണിക്കാം.)</span></li>
+    <li><b>LLM judge</b> ഉണ്ടെങ്കിൽ human labels-ഉം മറ്റൊരു model family-യുടെ judge-ഉം വച്ച് check ചെയ്യുക; judge task LM-ൽ നിന്നും reflection LM-ൽ നിന്നും വേറൊരു family ആയിരിക്കണം. <span class="why">(Judge സ്വന്തം output-നോട് പക്ഷപാതം കാണിക്കാം.)</span> Family വേറെയായാൽ മാത്രം പോരാ: judge ഉത്തരം ആദ്യം പറയണം, കാരണം പിന്നാലെ; code കൊണ്ടുള്ള deterministic audit-ന് veto; പരാജയപ്പെടേണ്ട canary cases ഉൾപ്പെടുത്തി <code>judge_agreement.py</code> ഓടിക്കുക.</li>
   </ol>
 </section>
 
@@ -303,6 +303,7 @@ details.card[open]>summary{margin-bottom:8px}
     <li><b>Paraphrase set:</b> തൊടുന്ന ഓരോ rule-ക്കും tuning-ൽ ഉപയോഗിക്കാത്ത പുതിയ വാക്യങ്ങൾ, 30 repeats. ഇത് validation ആണ്: ആവർത്തിച്ച് ഉപയോഗിക്കാം, optimizer-ന് കൊടുക്കരുത്. Frozen test മാത്രം ഒരിക്കൽ.</li>
     <li><b>Output shape മാറ്റിയാൽ:</b> പഴയ rule നിശ്ശബ്ദമായി നഷ്ടപ്പെടാം. അതിനെ പുതിയ രൂപത്തിൽ decision step-ൽ വീണ്ടും എഴുതി, സംശയമുള്ള family കൂടുതൽ repeats-ൽ ഓടിക്കുക.</li>
     <li><b>ഒരു run = ഒരു prompt version:</b> prompt hash, model, setting ഓരോ result ഫയലിലും. Runs നടക്കുമ്പോൾ prompt/code തൊടരുത്, stash ചെയ്യരുത്. TOTAL വരി വായിക്കുക, 100%-ൽ താഴെയുള്ള വരികൾ മാത്രം നോക്കരുത്.</li>
+    <li><b>വേഗത:</b> സമാന്തരമായി workers; മുഴുവൻ set 3-4 തവണ മാത്രം ഓടിക്കുക, failing family മാത്രം 15-25 തവണ; ആദ്യം ഒരു case ഓടിച്ച് നോക്കുക. Sub-agents ഉണ്ടെങ്കിൽ full run, validation, documentation ഒരുമിച്ച് തുടങ്ങുക, poll ചെയ്യരുത്.</li>
     <li><b>Log:</b> ഓരോ run-ന് ശേഷവും <code>iteration_log.py add</code>. Report-ൽ progression പട്ടികയും താഴ്ന്ന cases-ഉം. അളക്കാത്തവ n/a, കണക്ക് ഉണ്ടാക്കരുത്.</li>
   </ol>
 </section>
@@ -351,6 +352,16 @@ json.dump(rows, open("results/test/baseline.json", "w"))</pre>
 
   </details>
 
+<details class="card"><summary><h2>മറ്റ് scripts</h2></summary>
+  <ol class="steps">
+    <li><code>measure_runs.py</code>: cases × repeats ഓടിക്കുന്നു; timeout/429/5xx retry ചെയ്ത് <code>error_kind: infrastructure</code> ആയി രേഖപ്പെടുത്തുന്നു (compare ഇവയെ ശരാശരിയിൽ കൂട്ടില്ല). <code>--rerun-errors FILE</code> കൊണ്ട് മാത്രം വീണ്ടും ഓടിക്കാം; <code>--aggregate-only</code> case text ഫയലിൽ സൂക്ഷിക്കില്ല; <code>--prompt-file</code> hash രേഖപ്പെടുത്തുന്നു.</li>
+    <li><code>iteration_log.py</code> + <code>build_report_xlsx.py</code>: ഓരോ run-ന്റെയും log, Excel report (summary, iterations, changes, results, row progression, failures).</li>
+    <li><code>to_rows.py</code>: മറ്റ് harness-ന്റെ CSV/JSONL rows ആക്കുന്നു (<code>--status-col</code>, <code>--error-col</code>).</li>
+    <li><code>lint_prompt.py</code>: "consider, try, may" പോലുള്ള മൃദു വാക്കുകൾ, ഇരട്ട/വിട്ടുപോയ rule IDs, test cases-ൽ നിന്ന് പകർത്തിയ വാക്യങ്ങൾ.</li>
+    <li><code>judge_agreement.py</code>: LLM judge-ഉം human labels-ഉം തമ്മിലുള്ള agreement, kappa, പരാജയപ്പെടേണ്ട canary cases. Judge ഉത്തരം ആദ്യം, deterministic audit-ന് veto.</li>
+  </ol>
+</details>
+
 <details class="card"><summary><h2>Script: <code>scripts/compare_programs.py</code></h2></summary>
   <pre class="pre code" id="scriptCode">#!/usr/bin/env python3
 """Compare a candidate program with a baseline on the same test cases.
@@ -361,6 +372,14 @@ Input: two JSON files, each a list of rows like
 "cost" (dollars or tokens per call) is optional. Several rows with the same
 id (repeat runs) are averaged per case. Scores must be on the same scale
 (for example 0 to 1).
+
+Error rows: a row with "error": true and "error_kind": "infrastructure"
+(timeout, rate limit, connection drop; measure_runs.py writes this) is left
+out, because it says nothing about the prompt. If that leaves a case with
+no usable trial, the script stops and tells you to rerun the errors
+(measure_runs.py --rerun-errors FILE). Any other row with "error": true
+(for example a program crash or a metric exception) counts as scored, and
+a warning says how many there were.
 
 Method: paired difference per case, then a cluster bootstrap that resamples
 whole topics, because cases from one topic are not independent.
@@ -391,18 +410,35 @@ def load(path):
     per_id = defaultdict(list)
     per_cost = defaultdict(list)
     topic = {}
-    errors = 0
+    errors = infra = 0
     for r in rows:
-        per_id[r["id"]].append(float(r["score"]))
-        if r.get("cost") is not None:
-            per_cost[r["id"]].append(float(r["cost"]))
         if r.get("topic") in (None, ""):
             sys.exit(f"Row with id {r.get('id')!r} in {path} has no 'topic'. "
                      "Every row must carry a topic: without it all cases "
                      "count as one cluster and the interval is far too "
                      "narrow.")
         topic[r["id"]] = r["topic"]
-        errors += 1 if r.get("error") else 0
+        if r.get("error"):
+            errors += 1
+            if r.get("error_kind") == "infrastructure":
+                infra += 1          # says nothing about the prompt: leave out
+                continue
+        per_id[r["id"]].append(float(r["score"]))
+        if r.get("cost") is not None:
+            per_cost[r["id"]].append(float(r["cost"]))
+    lost = sorted(i for i in topic if i not in per_id)
+    if lost:
+        sys.exit(f"{path}: {len(lost)} case(s) have only infrastructure "
+                 f"errors and no usable trial, for example {lost[:5]}. "
+                 "Rerun them: measure_runs.py --rerun-errors FILE")
+    if infra:
+        print(f"warning: {path}: {infra} infrastructure error trial(s) "
+              "were left out of the means (rerun them if many).",
+              file=sys.stderr)
+    if errors - infra:
+        print(f"warning: {path}: {errors - infra} other error trial(s) "
+              "count as scored (program crash or metric exception).",
+              file=sys.stderr)
     means = {i: float(np.mean(v)) for i, v in per_id.items()}
     costs = {i: float(np.mean(v)) for i, v in per_cost.items()}
     reps = {len(v) for v in per_id.values()}
@@ -471,9 +507,10 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
         warnings.append(f"--n-candidates {n_candidates} with --n-boot "
                         f"{n_boot} leaves only {a / 2 * n_boot:.1f} bootstrap "
                         "samples in each tail, so the interval is unstable. "
-                        "--n-candidates should be the number of finalists "
-                        "compared on unseen data (at most 3), not the number "
-                        "of trials or seeds.")
+                        "--n-candidates should be the number of candidates "
+                        "compared on this data (finalists on the test "
+                        "split, cheaper settings in the configuration "
+                        "step), not the number of trials or seeds.")
     if warnings:
         out["warnings"] = warnings
 
@@ -494,7 +531,9 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
 
     if margin is not None:
         # Non-inferiority: is the candidate at most `margin` worse than the
-        # baseline? (Two-sided interval, so this is conservative.)
+        # baseline? Uses the lower end of the two-sided interval at the same
+        # alpha. It is not exactly conservative: tests/sim_cfg.py measured a
+        # false NON_INFERIOR rate of about 6% at the margin with 30 topics.
         out["margin"] = margin
         if lo &gt; -margin:
             out["decision"] = "NON_INFERIOR"
@@ -534,15 +573,22 @@ def main():
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--n-boot", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--exit-code", action="store_true",
+                    help="exit 0 for ACCEPT/NON_INFERIOR, 1 for "
+                         "REJECT/INFERIOR, 2 for INCONCLUSIVE (for CI)")
     args = ap.parse_args()
     res = compare(load(args.baseline), load(args.candidate), args.min_gain,
                   args.n_candidates, args.alpha, args.n_boot, args.seed,
                   args.noninferior_margin)
     print(json.dumps(res, indent=2))
+    if args.exit_code:
+        sys.exit({"ACCEPT": 0, "NON_INFERIOR": 0, "REJECT": 1,
+                  "INFERIOR": 1}.get(res["decision"], 2))
 
 
 if __name__ == "__main__":
-    main()</pre>
+    main()
+</pre>
   <div class="btnrow"><button class="btn" id="copyScriptBtn" type="button">Script copy ചെയ്യുക</button><span id="copyMsg2" role="status"></span></div>
   <p class="cap">McNemar p-value ഒരു cross-check മാത്രമാണ്; cases സ്വതന്ത്രമാണെന്ന് അത് കരുതുന്നു, അതിനാൽ പ്രധാന തീരുമാനം interval നോക്കിയാണ്.</p>
 </details>
@@ -645,6 +691,8 @@ python scripts/build_report_xlsx.py --log iterations.jsonl --out report.xlsx \
 
 Task: [TASK: input, expected output, and what "good" means]
 
+The WORKING RULES (items 26-39, at the end) apply from item 1 on. If the cases come from requirements or tickets, follow item 33 before item 2.
+
 ROLES
 - Dataset builder: creates and labels data. Does not touch prompts.
 - Optimizer: improves prompts. Never creates or edits labels.
@@ -653,11 +701,11 @@ ROLES
 DATA
 1. Build a JSONL dataset. For every row record: source (real or synthetic) and label_tier (1 = verified by code or a known answer, 2 = generated then reviewed by a human, 3 = assigned by a model only).
 2. Split by topic or cluster, not at random: train 50%, validation 25%, test 25%. No topic may appear in two splits.
-3. Keep the test split in a separate folder. Never open, print or summarize it. Only scripts/eval_test.py may read it. It prints aggregate scores only and writes per-case rows to results/test/, which you must never open; only scripts/compare_programs.py reads those files. Run it only for final candidates. The test split is a one-time check: if you look at test results and then change the prompt, the test is no longer unseen. After a change that follows a test result, tell me, and collect fresh test cases before the next acceptance run.
+3. Keep the test split in a separate folder. Never open, print or summarize it. Only scripts/eval_test.py may read it. It prints aggregate scores only and writes per-case rows to results/test/, which you must never open; only scripts/compare_programs.py reads those files. Run it once, at item 21 (scripts/measure_runs.py --aggregate-only prints only totals); never log test runs in iteration_log. The test split is a one-time check: if you look at test results and then change the prompt, the test is no longer unseen. After a change that follows a test result, tell me, and collect fresh test cases before the next acceptance run.
 4. The test split must contain real cases with tier 1 or 2 labels only. Tell me which cases need human review.
 
 METRIC
-5. Return a score plus a short feedback string for each quality dimension, not one number. If an LLM judge is used, check it against human labels on a sample and against a judge from a different model family. Use a judge from a different family than the reflection LM and the task LM, and do not show the judge the reference answer or the candidate's identity unless the metric needs it. If the judge disagrees with the human labels more than I accept, fix the metric before optimizing.
+5. Return a score plus a short feedback string for each quality dimension, not one number. If an LLM judge is used, check it against human labels on a sample (scripts/judge_agreement.py gives agreement and kappa). A judge from another model family is not enough by itself: optimized wrong answers have fooled cross-family and larger judges. Make the judge answer first and then grade, keep a deterministic or reference-based audit that can veto, and add a few canary cases no honest prompt can pass. Use a judge from a different family than the reflection LM and the task LM, and do not show the judge the reference answer or the candidate's identity unless the metric needs it. If the judge disagrees with the human labels more than I accept, or lets a canary pass, fix the metric before optimizing.
 
 PROVIDER AND SCHEMA CHECK (before optimizing)
 6. Research the current official documentation for my provider and model (use web search, not memory). Write down which parameters work (thinking or effort level, temperature, top_p, max tokens), which are ignored or rejected, how structured output is done (native JSON-schema mode, tool call, or schema text in the prompt), and which JSON-schema keywords the provider supports (description, enum, min/max, pattern, examples). Cite the pages in decisions.md.
@@ -665,23 +713,23 @@ PROVIDER AND SCHEMA CHECK (before optimizing)
 8. If schema text (descriptions, examples, constraints) reaches the model, test with it and tune it as a separate component (item 14). If it does not, put all rules in the Signature instructions, keep Pydantic to types, enums and structure, and test normally.
 
 OPTIMIZE
-9. Pin the DSPy version in requirements and record it in decisions.md (check the current release and its default adapter in the official docs, not from memory). Build the DSPy program (Signature + Module). Also write a plain hand-written prompt as a second baseline, to show what the optimizer adds. Use a cheap task LM and a strong reflection LM. Measure the baselines on validation. Measure on test only through scripts/eval_test.py, in item 17.
-10. Stage A (cheap): run the baseline on the train split and save all trajectories under runs/. Analyze them with code: pass rates, failure modes, common errors. Write a rule list where every rule cites measured counts. Use it as a candidate prompt.
+9. Pin the DSPy version in requirements and record it in decisions.md (check the current release and its default adapter in the official docs, not from memory). Build the DSPy program (Signature + Module). Also write a plain hand-written prompt as a second baseline, to show what the optimizer adds. Use a cheap task LM and a strong reflection LM. Measure the baselines on validation. Measure on test only through scripts/eval_test.py, in item 21. Use temperature 0 and a fixed seed only if the deployment supports them (item 6); otherwise rely on repeats.
+10. Stage A (cheap): run the baseline on the train split and save all trajectories under runs/. Analyze them with code: pass rates, failure modes, common errors. Write a rule list where every rule cites measured counts, in the form of items 27-29. Use it as a candidate prompt.
 11. Stage B: run dspy.GEPA starting from the baseline and from the Stage A candidate. Use train for reflection. Split validation into two parts, by topic: val_pareto (used by GEPA for its candidate pool) and val_select (used by you to choose finalists, never shown to GEPA). Start with auto="light". Repeat with 3 different seeds and record them.
-12. You may see only aggregate validation scores, never per-example validation outputs. Treat small score swings as noise. Report the spread across seeds before claiming a gain.
+12. You may see only aggregate validation scores, never per-example validation outputs. Treat small score swings as noise. Report the spread across seeds before claiming a gain. This restriction covers val_pareto, val_select and what the optimizer sees. The check set (item 31: regression and paraphrase cases) is separate: its per-case results may be read, because it is only a must-not-regress gate, never evidence for selecting or accepting a prompt.
 13. Prompt rules must be general. Never put specific answers, names, numbers or facts from the dataset into the prompt, and never copy phrases from the labels. Every rule must make sense for inputs you have not seen.
 14. Only if item 8 says schema text reaches the model: keep the field descriptions in schema_descriptions.json, separate from the Signature instructions, and build the Pydantic model or Signature from that file when the program starts. The built-in DSPy optimizers do not change them, so write candidate variants yourself (no descriptions, current, rules added, examples added, constraints added), or use a custom GEPA proposer, and run each candidate through the same validation and acceptance test. The same rule as item 13 applies: nothing specific to the dataset. Watch the added token cost.
 15. Keep every candidate prompt with its scores and traces under runs/, plus lessons.md with what worked and what did not. Read them selectively when proposing changes. Keep decisions.md as described in item 22.
 
-REVIEW AND ACCEPT
-16. The reviewer checks the best candidate for memorized answers or specific facts (including any text copied from the train labels), prompt length and token cost, and rules that only fit one topic.
-17. Run scripts/eval_test.py for the baseline and each finalist (at most 3, chosen on validation). Run every case 3 times with the LM cache disabled, and save per-case rows (id, topic, score, error) from the dspy.Evaluate results under results/test/. Then run scripts/compare_programs.py (provided by me) for each finalist against the baseline with --min-gain 0.02 and --n-candidates set to the number of finalists compared on this test split (at most 3), not the number of optimizer trials. Log the trial count in decisions.md. Accept a candidate only if it prints ACCEPT. If it prints INCONCLUSIVE, say so plainly (it does not mean there is no difference) and tell me how many more real test cases are needed, using min_detectable_gain. Also report error counts, the train-to-test gap, the spread across seeds, and aggregate scores per difficulty or topic group (for information only, never for the decision).
+REVIEW AND SELECT
+16. The reviewer checks the best candidate for memorized answers or specific facts (including any text copied from the train labels), prompt length and token cost, and rules that only fit one topic. Run scripts/lint_prompt.py on the candidate (soft words, rule IDs, text copied from train cases).
+17. Choose at most 3 finalists on val_select, using aggregate scores. Do NOT run the test split now: the single test look is item 21.
 
-CONFIGURATION (only after a prompt has been accepted)
-18. Using the provider facts from item 6, take only the settings that work for this model: thinking or effort level, temperature, top_p, model size, number of samples per question. Using the accepted prompt, run each supported setting on validation: 3 repeats, LM cache disabled. Save per-case rows (id, topic, score, error, cost) under results/val/, where cost includes thinking tokens. Also record latency.
+CONFIGURATION (after the finalists are chosen, before the test)
+18. Using the provider facts from item 6, take only the settings that work for this model: thinking or effort level, temperature, top_p, model size, number of samples per question. Using the leading finalist prompt, run each supported setting on validation (val_select or a fresh validation block, never the test split): 3 repeats, LM cache disabled. Save per-case rows (id, topic, score, error, cost) under results/val/, where cost includes thinking tokens. Also record latency.
 19. Take the best-scoring setting as the reference. For each cheaper setting run scripts/compare_programs.py reference.json cheaper.json --noninferior-margin 0.01 --n-candidates N, where N is the number of cheaper settings compared on this data. Choose the cheapest setting that prints NON_INFERIOR. If the cheaper settings print INCONCLUSIVE, do not silently pick the expensive one: tell me how many more validation cases are needed.
 20. Try a cascade: run the cheapest setting first and escalate to a stronger one only when a check fails (the output fails validation, repeated samples disagree, or confidence is low). Tune the escalation rule on validation. Report the share of cases escalated and the average cost. Use thinking or high effort only where cheaper options are shown to be worse. For a multi-step program, choose the setting for each module separately.
-21. Re-measure the prompt under the chosen setting; rules written for one setting may not help in another. Then, once only, run the test split for the chosen prompt and setting against the original baseline (the ACCEPT rule from item 17, with fresh test cases if the test split was already used for a decision in item 17) and against the reference setting (NON_INFERIOR), and report cost_ratio.
+21. The test split, ONE look. First re-measure each finalist under its chosen setting on validation (rules written for one setting may not help in another). Then run scripts/eval_test.py (or measure_runs.py --aggregate-only) for the baseline and each finalist under its chosen setting: every case 3 times with the LM cache disabled, per-case rows (id, topic, score, error) saved under results/test/. Run scripts/compare_programs.py (provided by me) for each finalist against the baseline with --min-gain 0.02 and --n-candidates set to the number of finalists compared on this test split (at most 3), not the number of optimizer trials. Log the trial count in decisions.md. Accept a candidate only if it prints ACCEPT. If it prints INCONCLUSIVE, say so plainly (it does not mean there is no difference) and tell me how many more real test cases are needed, using min_detectable_gain. Also compare the chosen setting against the reference setting with --noninferior-margin 0.01 (NON_INFERIOR) and report cost_ratio. Report error counts, the train-to-test gap, the spread across seeds, and aggregate scores per difficulty or topic group (for information only, never for the decision). If the test split was already used for a decision, add fresh real cases first.
 
 DECISIONS AND REPORT
 22. Keep decisions.md up to date as you work. For every choice (data split, metric, optimizer, prompt, setting): the decision, the alternatives tried, the evidence (file names and numbers produced by scripts), and the reason in plain words that someone who was not involved can follow. Include rejected options and INCONCLUSIVE results.
@@ -692,15 +740,21 @@ NEW DATA
 25. Never change test cases or labels without telling me.
 
 WORKING RULES (apply at every prompt change)
-26. Before each prompt edit, search the whole prompt, its other sections, examples, word lists, schema field order and descriptions, and post-processing code for statements that conflict with the change. Settle each conflict in writing by rewriting the sentence, not by adding an exception beside it. After the edit, run the new case and every earlier case. Anything that passed before must still pass; list every drop, even by one run. A change that breaks another case is not accepted.
+26. Before each prompt edit, search the whole prompt, its other sections, examples, word lists, schema field order and descriptions, and post-processing code for statements that conflict with the change. Settle each conflict in writing by rewriting the sentence, not by adding an exception beside it. After the edit, run the new case and every earlier case. Compare per case with the last kept run and list every case that dropped. A drop is only a candidate: rerun that case 15-25 times (item 31) to tell noise from a real regression. A confirmed regression means the change is not accepted. "Every earlier case" means the train cases and the check set (item 31), never the test split.
 27. Give every rule one ID (R1, R2, ...) and one statement. Keep a rule table: ID, exact text, source, owner (model or code), rows that test it. Use the same IDs in the prompt, in the dataset (a "rule" column) and in decisions.md. Anything deterministic (matching, ordering, counting, deriving labels, building the reply) belongs in code, not in the prompt. If a failure family does not improve after 3 single-change rounds, stop, report the family, and propose moving the rule to code.
 28. Write exact imperatives (must, must not, only if). No soft words (consider, try, may, might, also, similar, roughly, usually, if appropriate). Define every term and output field, close the output space (enums, required fields, null or empty per branch), write down precedence, order, duplicates and missing data, and label every input block. Keep unconfirmed rules out of the production prompt, or in one marked block that can be deleted.
 29. Examples illustrate, never define. Each must be unambiguous, follow every rule and name its rule ID; add a negative example where a rule could be over-applied. Add an example only for a failure family you measured. Never reuse an input or expected value from the dataset, and use nouns that no case uses.
 30. When a case fails, check the case first (fixture, expectation, quoting, encoding), then the metric, then the prompt. Timeouts, rate limits and connection drops are errors, not prompt failures: rerun them and report them separately; lower the worker count instead of disabling certificate checks.
-31. Repeats: 3 per case with the cache off for the whole set; 15-25 for a failing family; 30 for a case at risk. Repeats reduce noise per case but do not add cases. Compare old and new per case, not only in total. For every rule you touch, write a paraphrase set (new wordings never used while tuning) and run it at 30 repeats; these sets are validation and are never given to an optimizer. A rewrite that changes the output shape can drop an old rule silently: restate the old rule at the decision step and re-run the suspect family.
+31. Repeats: 3 per case with the cache off for the whole set; 15-25 for a failing family; 30 for a case at risk. Repeats reduce noise per case but do not add cases. Compare old and new per case, not only in total. For every rule you touch, write a paraphrase set (new wordings never used while tuning) and run it at 30 repeats; these sets and the regression cases form the check set: separate from val_pareto and val_select, allowed to share topics with train, readable per case, a must-not-regress gate only, never evidence for selecting or accepting a prompt, and never given to an optimizer. A rewrite that changes the output shape can drop an old rule silently: restate the old rule at the decision step and re-run the suspect family.
 32. Store a hash of the rendered prompt, the model and the settings with every result file. Never edit the prompt or the code, or stash changes, while runs are in flight. Read the totals line of a run, not only the rows below 100%.
 33. If cases come from requirements or tickets: record source IDs, links and dates; keep evidence in local notes (no secrets or customer data); take expected values from the source, never from model output; mark each case confirmed, exploratory, blocked or invalid; keep contradictions visible and ask me; make sure every significant acceptance criterion has a case; check text for encoding damage; refresh the requirements before accepting a prompt. Do not delete a removed requirement: mark it blocked with reason and date.
-34. After every run append an entry to iterations.jsonl with scripts/iteration_log.py (prompt hash, changes and reasons, outcome). report.html shows the progression and the cases that dropped; values that were not measured show n/a. If I ask for an Excel report, build it with scripts/build_report_xlsx.py (needs openpyxl) and check it against the log.</pre>
+34. After every run append an entry to iterations.jsonl with scripts/iteration_log.py (prompt hash, changes and reasons, outcome). report.html shows the progression and the cases that dropped; values that were not measured show n/a. At the end of every session build the Excel report with scripts/build_report_xlsx.py (needs openpyxl; ask me before installing it) and check it against the log.
+35. Autonomy: do not stop to ask about expected results, close calls or a stalled round. Decide from the sources, mark a case you cannot confirm as exploratory (never tune toward a guess), and report close calls and best numbers in your final answer. Ask only about things that cannot be undone, and never change labels or test cases without telling me (item 25).
+36. Applying the winner: put the final text into the real prompt file, keeping its line endings and layout; run the project's own tests with and without the change and compare the failure counts; restart any process that loads the prompt at start-up; do not change production code while measuring (if a rule moves to code, say so); do not commit or push unless I ask; explain the trade-off before any wider design change.
+37. Results files: keep expected and actual values apart; give excluded and exploratory cases an explicit status and never report an exploratory case as a confirmed pass; store date, repeats, totals, model and prompt hash (scripts/measure_runs.py does). Iteration 0 is the baseline and the last run is a verification run with no change.
+38. Cheap checks first: before a full run, run one representative case and parse the examples file and render the template. Use positive wording, one rule per statement, and no negation of a negation. After a change that alters the output shape, rerun the suspect family at 40-60 repeats.
+39. If you can run sub-agents: per iteration start the full run, the stress run, the validation (parse files, check links, lint, encoding scan) and the documentation in one message and do not poll; use one sub-agent per requirement group when building the dataset.
+</pre>
   <div class="btnrow"><button class="btn" id="copyBtn" type="button">Prompt copy ചെയ്യുക</button><span id="copyMsg" role="status"></span></div>
 </section>
 

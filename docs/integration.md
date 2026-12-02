@@ -47,8 +47,8 @@ python scripts/compare_programs.py baseline.json candidate.json \
 ```
 
 `--n-candidates` is the number of finalists you compare on this split, not
-the number of tuning trials. ACCEPT means the whole 95% interval of the
-paired gain is above `--min-gain`.
+the number of tuning trials. ACCEPT means the whole (1 - 0.05/n) interval of the
+paired gain is above `--min-gain`, where n is `--n-candidates`.
 
 ## 4. What must stay true (or the numbers mean nothing)
 
@@ -60,7 +60,12 @@ paired gain is above `--min-gain`.
   unseen. Keep a frozen test for a single acceptance look; use paraphrase
   and regression sets (new wordings, old cases) as validation in between.
 - Error trials are rerun and reported on their own line. They are not
-  evidence about the prompt.
+  evidence about the prompt. Mark infrastructure errors (timeouts, 429/5xx)
+  with `error_kind: infrastructure` (`to_rows.py --error-col` does it; use
+  `--status-col` to skip cases that are not confirmed); `compare_programs.py`
+  leaves them out of the means. Refill them with
+  `measure_runs.py --rerun-errors FILE`; `--aggregate-only` keeps per-case
+  text out of the result file.
 - Store the prompt hash and model with every result file
   (`measure_runs.py --prompt-file` does it).
 
@@ -69,7 +74,7 @@ paired gain is above `--min-gain`.
 ```
 python scripts/measure_runs.py --cases examples/cases.jsonl \
     --runner examples.demo_runner:run --repeats 5 --workers 4 \
-    --setting demo --out results/demo/run1.json
+    --setting demo --prompt-file examples/prompt.txt --out results/demo/run1.json
 python scripts/iteration_log.py add --log results/demo/iterations.jsonl \
     --kind baseline --label "demo run" --run results/demo/run1.json
 ```

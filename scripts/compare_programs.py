@@ -8,6 +8,14 @@ Input: two JSON files, each a list of rows like
 id (repeat runs) are averaged per case. Scores must be on the same scale
 (for example 0 to 1).
 
+Error rows: a row with "error": true and "error_kind": "infrastructure"
+(timeout, rate limit, connection drop; measure_runs.py writes this) is left
+out, because it says nothing about the prompt. If that leaves a case with
+no usable trial, the script stops and tells you to rerun the errors
+(measure_runs.py --rerun-errors FILE). Any other row with "error": true
+(for example a program crash or a metric exception) counts as scored, and
+a warning says how many there were.
+
 Method: paired difference per case, then a cluster bootstrap that resamples
 whole topics, because cases from one topic are not independent.
 
@@ -37,18 +45,35 @@ def load(path):
     per_id = defaultdict(list)
     per_cost = defaultdict(list)
     topic = {}
-    errors = 0
+    errors = infra = 0
     for r in rows:
-        per_id[r["id"]].append(float(r["score"]))
-        if r.get("cost") is not None:
-            per_cost[r["id"]].append(float(r["cost"]))
         if r.get("topic") in (None, ""):
             sys.exit(f"Row with id {r.get('id')!r} in {path} has no 'topic'. "
                      "Every row must carry a topic: without it all cases "
                      "count as one cluster and the interval is far too "
                      "narrow.")
         topic[r["id"]] = r["topic"]
-        errors += 1 if r.get("error") else 0
+        if r.get("error"):
+            errors += 1
+            if r.get("error_kind") == "infrastructure":
+                infra += 1          # says nothing about the prompt: leave out
+                continue
+        per_id[r["id"]].append(float(r["score"]))
+        if r.get("cost") is not None:
+            per_cost[r["id"]].append(float(r["cost"]))
+    lost = sorted(i for i in topic if i not in per_id)
+    if lost:
+        sys.exit(f"{path}: {len(lost)} case(s) have only infrastructure "
+                 f"errors and no usable trial, for example {lost[:5]}. "
+                 "Rerun them: measure_runs.py --rerun-errors FILE")
+    if infra:
+        print(f"warning: {path}: {infra} infrastructure error trial(s) "
+              "were left out of the means (rerun them if many).",
+              file=sys.stderr)
+    if errors - infra:
+        print(f"warning: {path}: {errors - infra} other error trial(s) "
+              "count as scored (program crash or metric exception).",
+              file=sys.stderr)
     means = {i: float(np.mean(v)) for i, v in per_id.items()}
     costs = {i: float(np.mean(v)) for i, v in per_cost.items()}
     reps = {len(v) for v in per_id.values()}
@@ -117,9 +142,10 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
         warnings.append(f"--n-candidates {n_candidates} with --n-boot "
                         f"{n_boot} leaves only {a / 2 * n_boot:.1f} bootstrap "
                         "samples in each tail, so the interval is unstable. "
-                        "--n-candidates should be the number of finalists "
-                        "compared on unseen data (at most 3), not the number "
-                        "of trials or seeds.")
+                        "--n-candidates should be the number of candidates "
+                        "compared on this data (finalists on the test "
+                        "split, cheaper settings in the configuration "
+                        "step), not the number of trials or seeds.")
     if warnings:
         out["warnings"] = warnings
 
@@ -140,7 +166,9 @@ def compare(base, cand, min_gain=0.02, n_candidates=1, alpha=0.05,
 
     if margin is not None:
         # Non-inferiority: is the candidate at most `margin` worse than the
-        # baseline? (Two-sided interval, so this is conservative.)
+        # baseline? Uses the lower end of the two-sided interval at the same
+        # alpha. It is not exactly conservative: tests/sim_cfg.py measured a
+        # false NON_INFERIOR rate of about 6% at the margin with 30 topics.
         out["margin"] = margin
         if lo > -margin:
             out["decision"] = "NON_INFERIOR"
@@ -180,11 +208,17 @@ def main():
     ap.add_argument("--alpha", type=float, default=0.05)
     ap.add_argument("--n-boot", type=int, default=10000)
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--exit-code", action="store_true",
+                    help="exit 0 for ACCEPT/NON_INFERIOR, 1 for "
+                         "REJECT/INFERIOR, 2 for INCONCLUSIVE (for CI)")
     args = ap.parse_args()
     res = compare(load(args.baseline), load(args.candidate), args.min_gain,
                   args.n_candidates, args.alpha, args.n_boot, args.seed,
                   args.noninferior_margin)
     print(json.dumps(res, indent=2))
+    if args.exit_code:
+        sys.exit({"ACCEPT": 0, "NON_INFERIOR": 0, "REJECT": 1,
+                  "INFERIOR": 1}.get(res["decision"], 2))
 
 
 if __name__ == "__main__":
