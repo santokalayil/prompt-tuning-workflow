@@ -221,8 +221,9 @@ S7 Report + new data: scripts/make_report.py -> report.html (one-line result,
   scripts/iteration_log.py add (prompt hash, changes with reasons, outcome),
   not from memory. report.html gets a progression table and the cases that
   dropped. Metrics that were not measured show n/a, never an invented value.
-  A spreadsheet version, if wanted, is built from the log by a script and
-  checked against it.
+  A spreadsheet version: scripts/build_report_xlsx.py reads the log (needs
+  openpyxl) and builds Summary, Iterations, Changes, Results, Row progression
+  and Failures sheets; check it against the log before sending.
 
 ## Without DSPy
 Same P-rules. Stage B: standalone `pip install gepa` with a custom adapter
@@ -253,6 +254,8 @@ finish with a whole-set run (P15).
   that compare_programs.py reads; prints a TOTAL line.
 - scripts/iteration_log.py: append one entry per run; `show` prints the
   progression and names every case that got worse since an earlier run.
+- scripts/build_report_xlsx.py: Excel report from the iteration log (summary
+  with chart, per-iteration sentences, changes, row progression, failures).
 - scripts/to_rows.py: CSV/JSONL results of any other harness -> rows for
   compare_programs.py (columns chosen by flags; topic from a column or an id
   pattern). docs/integration.md: how to plug the statistics into a harness you

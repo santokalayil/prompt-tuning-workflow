@@ -561,8 +561,12 @@ python scripts/iteration_log.py show --log iterations.jsonl --csv progress.csv
 
 # മറ്റൊരു harness-ന്റെ ഫലം (CSV/JSONL) compare_programs.py-ക്ക് വായിക്കാവുന്ന rows ആക്കാൻ
 python scripts/to_rows.py trials.csv --id-col case --passed-col ok \
-    --topic-col source --out results/test/baseline.json</pre>
-  <p class="cap"><code>measure_runs.py</code>: ഓരോ case-ഉം repeats തവണ, thread pool-ൽ. 429/timeout/TLS drop വീണ്ടും ശ്രമിക്കും; ബാക്കി errors <code>error: true</code> ആയി, prompt-ന്റെ പരാജയത്തിൽ നിന്ന് വേറെ, TOTAL വരിയിൽ എണ്ണം. Rows <code>compare_programs.py</code> നേരിട്ട് വായിക്കും (topic നിർബന്ധം). <code>iteration_log.py show</code>: ഓരോ run-ലും, മുമ്പത്തേതിനെക്കാൾ താഴ്ന്ന cases പേര് സഹിതം കാണിക്കും. Runner ഒരു Python function: case (dict) കിട്ടി score അല്ലെങ്കിൽ <code>{"score", "cost", "feedback"}</code> തിരിച്ചു കൊടുക്കണം. <code>to_rows.py</code>: നിങ്ങൾക്ക് ഇപ്പോൾ തന്നെ ഒരു test harness ഉണ്ടെങ്കിൽ അത് മാറ്റേണ്ട; അതിന്റെ ഫലം rows ആക്കി statistics മാത്രം ഉപയോഗിക്കാം (<code>docs/integration.md</code>). Topic: ഒരേ requirement/source-ൽ നിന്നുള്ള cases ഒരു topic ആക്കുക.</p>
+    --topic-col source --out results/test/baseline.json
+
+# Excel report (openpyxl വേണം): log-ൽ നിന്ന് മാത്രം
+python scripts/build_report_xlsx.py --log iterations.jsonl --out report.xlsx \
+    --title "..." --open-item "..."</pre>
+  <p class="cap"><code>measure_runs.py</code>: ഓരോ case-ഉം repeats തവണ, thread pool-ൽ. 429/timeout/TLS drop വീണ്ടും ശ്രമിക്കും; ബാക്കി errors <code>error: true</code> ആയി, prompt-ന്റെ പരാജയത്തിൽ നിന്ന് വേറെ, TOTAL വരിയിൽ എണ്ണം. Rows <code>compare_programs.py</code> നേരിട്ട് വായിക്കും (topic നിർബന്ധം). <code>iteration_log.py show</code>: ഓരോ run-ലും, മുമ്പത്തേതിനെക്കാൾ താഴ്ന്ന cases പേര് സഹിതം കാണിക്കും. Runner ഒരു Python function: case (dict) കിട്ടി score അല്ലെങ്കിൽ <code>{"score", "cost", "feedback"}</code> തിരിച്ചു കൊടുക്കണം. <code>to_rows.py</code>: നിങ്ങൾക്ക് ഇപ്പോൾ തന്നെ ഒരു test harness ഉണ്ടെങ്കിൽ അത് മാറ്റേണ്ട; അതിന്റെ ഫലം rows ആക്കി statistics മാത്രം ഉപയോഗിക്കാം (<code>docs/integration.md</code>). Topic: ഒരേ requirement/source-ൽ നിന്നുള്ള cases ഒരു topic ആക്കുക. <code>build_report_xlsx.py</code>: Summary (ചാർട്ട്, ഓരോ iteration-ന്റെ വാചകം, open items), Iterations, Changes, Results, Row progression (നിറം), Failures. അളക്കാത്തത് n/a.</p>
 </details>
 
 </div>
@@ -696,7 +700,7 @@ WORKING RULES (apply at every prompt change)
 31. Repeats: 3 per case with the cache off for the whole set; 15-25 for a failing family; 30 for a case at risk. Repeats reduce noise per case but do not add cases. Compare old and new per case, not only in total. For every rule you touch, write a paraphrase set (new wordings never used while tuning) and run it at 30 repeats; these sets are validation and are never given to an optimizer. A rewrite that changes the output shape can drop an old rule silently: restate the old rule at the decision step and re-run the suspect family.
 32. Store a hash of the rendered prompt, the model and the settings with every result file. Never edit the prompt or the code, or stash changes, while runs are in flight. Read the totals line of a run, not only the rows below 100%.
 33. If cases come from requirements or tickets: record source IDs, links and dates; keep evidence in local notes (no secrets or customer data); take expected values from the source, never from model output; mark each case confirmed, exploratory, blocked or invalid; keep contradictions visible and ask me; make sure every significant acceptance criterion has a case; check text for encoding damage; refresh the requirements before accepting a prompt. Do not delete a removed requirement: mark it blocked with reason and date.
-34. After every run append an entry to iterations.jsonl with scripts/iteration_log.py (prompt hash, changes and reasons, outcome). report.html shows the progression and the cases that dropped; values that were not measured show n/a.</pre>
+34. After every run append an entry to iterations.jsonl with scripts/iteration_log.py (prompt hash, changes and reasons, outcome). report.html shows the progression and the cases that dropped; values that were not measured show n/a. If I ask for an Excel report, build it with scripts/build_report_xlsx.py (needs openpyxl) and check it against the log.</pre>
   <div class="btnrow"><button class="btn" id="copyBtn" type="button">Prompt copy ചെയ്യുക</button><span id="copyMsg" role="status"></span></div>
 </section>
 
