@@ -17,7 +17,9 @@ answer exists (code, exact answer, schema validator).
 - DSPy available -> stages S1-S6 below with dspy.GEPA.
 - No DSPy -> same stages; replace S3 by "Without DSPy" at the end.
 - Only a cost/latency question (prompt is fixed) -> P1-P10, then S5 only.
+- Cases come from requirements, tickets or specs -> S1b before S2.
 - Goal is fine-tuning weights -> out of scope; say so.
+- Every prompt edit, in every route: P14 first.
 
 ## Common rules (every stage)
 P1 Roles: dataset builder, optimizer, reviewer are separate (sub-agents if
@@ -74,6 +76,67 @@ P13 decisions.md for every choice (alternatives, evidence file + numbers,
    reason) incl. REJECT/INCONCLUSIVE; report.html built by a script, no
    hand-typed numbers. Never change test cases or labels without telling the
    user. [ours]
+P14 Contradiction check first: before any prompt edit, search the whole
+   prompt, its other sections, examples, word lists, schema field order and
+   descriptions, and post-processing code for statements that conflict with
+   the change. Settle each conflict in writing by rewriting the sentence,
+   never by adding an exception beside it. After the edit run the new case
+   AND every earlier case: anything that passed before must still pass, and
+   any drop, even by one run, is listed. A change that breaks another case
+   is not accepted. [ours]
+P15 Repeats: repeats reduce noise per case; they do not add cases. Sample
+   size is the number of cases and topics, and the interval is clustered by
+   topic. Whole set: 3 repeats, cache off, and 3-4 whole-set passes while
+   iterating (one pass can hide a row that fails 40% of the time). A failing
+   family: 15-25 repeats. A case at risk: 30. [ours]
+P16 Owner per rule: model (understanding language) or code (matching,
+   ordering, counting, deriving labels, building the reply). Deterministic
+   work goes to code. Stop rule: after 3 single-change rounds with no gain
+   on a failure family, stop, report the family, and propose moving the rule
+   to code. [ours]
+P17 Rule table: one rule = one statement = one ID (R1, R2, ...). Columns:
+   ID, exact text, source, owner (model/code), rows that test it. The same
+   IDs appear in the prompt, in the dataset "rule" column and in the
+   iteration log. [ours]
+P18 Wording: exact imperatives (must, must not, only if); no soft words
+   (consider, try, may, might, also, similar, roughly, usually, if
+   appropriate). Define every term and output field; give a derivation
+   table for derived fields; close the output space (enums, required
+   fields, null or empty per branch); write down precedence, order,
+   duplicates and missing-data rules; label every input block and say
+   whether list order matters. Unconfirmed rules stay out of the production
+   prompt or sit in one marked block that can be deleted. [ours]
+P19 Examples illustrate, never define. Each is unambiguous, follows every
+   rule, names its rule ID, and a negative example is added where
+   over-application is possible. Few and varied; add one only for a
+   measured failure family. Never reuse a dataset input or expected value.
+   One noun in an example can pull the model, in either direction: use
+   nouns no case uses and state the rule for both directions. [ours]
+P20 Evidence first: where it helps, add a structured-output field that makes
+   the model write the evidence (a count, a list) before the decision
+   fields. First check what reaches the model (S1): a class docstring is part
+   of the prompt only if the adapter sends it; keep developer notes in code
+   comments. [ours]
+P21 Harness before prompt: when a case fails, check the case first (fixture,
+   stale expectation, quoting in YAML/JSON, encoding damage), then the
+   metric, then the prompt. Timeouts, 429 and connection/TLS drops are not
+   prompt failures: keep them as errors, rerun, report them separately, and
+   lower the worker count instead of switching off certificate checks.
+   [ours]
+P22 Regression and paraphrase sets: compare old and new per case, not only
+   totals. Cases changed on purpose are updated and listed, not counted as
+   regressions. For every rule you touch write a paraphrase set (new
+   wordings never used while tuning) and run it at 30 repeats. Paraphrase and
+   regression sets are validation: they may be used repeatedly but never
+   given to an optimizer; only the frozen test is one look (P4). A rewrite
+   that changes the output shape can drop an old rule silently: restate the
+   old rule in the new vocabulary at the decision step and rerun the suspect
+   family with more repeats. [ours]
+P23 One prompt version per run: store a hash of the rendered prompt, the
+   model, deployment and settings with every result file
+   (scripts/measure_runs.py does this). Never edit the prompt or working
+   code, or stash changes, while runs are in flight. Read the TOTAL line of a
+   run, not only rows below 100%. [ours]
 
 ## Stages
 S1 Provider and schema check (before any tuning)
@@ -90,11 +153,40 @@ S1 Provider and schema check (before any tuning)
 - Schema text reaches the model -> tune it as a separate component
   (schema_descriptions.json, one file = one candidate). It does not -> all
   rules in Signature instructions; Pydantic for types/enums/structure only.
+S1b Dataset from requirements (when cases come from specs, tickets or
+  stories)
+- Collect sources with IDs, links, dates and authors: title, description,
+  acceptance criteria, relevant comments, screenshots or design references.
+  Use the approved access path; no tokens or secrets in the data or notes.
+- Keep evidence locally: source notes with the exact requirement text and
+  relative links to saved screenshots. Keep verified source and your
+  interpretation apart. No customer or unrelated personal data. If an
+  attachment cannot be read, say which expectations could not be verified.
+- Cases: positive, negative, boundary, ordering and wording variations. Per
+  case: scenario, input, expected fields, source locator, rule ID, status
+  (confirmed / exploratory / blocked or open question / invalid data).
+  Expected values come from the source, never from model output; a confirmed
+  expectation is not changed because the model disagrees. Exploratory cases
+  never steer tuning. Contradictions stay visible and go to the user.
+- Check: every confirmed case has a source and a defensible expectation;
+  every significant acceptance criterion has at least one case; a case tests
+  what its name says (exact vs fuzzy match); text fields are scanned for
+  encoding damage (runs of "?" or U+FFFD) and repaired only from the source.
+- Requirements move: refresh them at session start and before accepting a
+  prompt. A removed or reversed requirement is not deleted: mark it blocked,
+  keep the original expectation with reason and date, and keep run sizes in
+  the log honest.
 S2 Baseline + Stage A: build Signature + Module; score minimal and hand-written
   baselines on val (not test). Run the baseline on train, analyse failures
   with code, write a rule list citing measured counts -> one candidate.
   (Inspired by CASD; its ~$1.60/prompt is the paper's figure, not ours
-  [S CASD].)
+  [S CASD].) Read the failure reasons, group them into failure families, and
+  plan one change per family.
+S2b Rule design (before the first GEPA run): write the rules as a table
+  (P17), give each an owner (P16), apply P18 and P19, run P14 on the whole
+  prompt. Lint: soft words, contradictions, examples that reuse dataset
+  nouns. Porting check: every rule has an ID, a source, an owner and at
+  least one test row.
 S3 Stage B: dspy.GEPA(metric, reflection_lm=strong LM, auto="light", seed=k)
   .compile(program, trainset=train, valset=val_pareto), from the baseline and
   from the Stage A candidate, k in 3 seeds. auto light/medium/heavy = 6/12/18
@@ -125,19 +217,43 @@ S7 Report + new data: scripts/make_report.py -> report.html (one-line result,
   before/after, score-vs-cost chart, why-table, rejected options, limits,
   rerun commands). New data: keep the original test share and topic grouping,
   itemized rule edits, re-run all, list regressions, log results.csv.
+  Iteration log: right after every run append an entry with
+  scripts/iteration_log.py add (prompt hash, changes with reasons, outcome),
+  not from memory. report.html gets a progression table and the cases that
+  dropped. Metrics that were not measured show n/a, never an invented value.
+  A spreadsheet version, if wanted, is built from the log by a script and
+  checked against it.
 
 ## Without DSPy
 Same P-rules. Stage B: standalone `pip install gepa` with a custom adapter
 [S GEPA repo], or an agent loop: propose a prompt edit from failed train
 cases, score on val_pareto, keep a small Pareto set per topic, stop at a
-fixed budget. Write rows {id, topic, score, error, cost} yourself; S5-S6 are
+fixed budget. Write rows {id, topic, score, error, cost} yourself, or
+use scripts/measure_runs.py with your own runner function; S5-S6 are
 identical. [ours]
+
+## Speed
+Independent runs go in parallel; dependent steps stay in order. Model calls
+inside one process: a thread pool of about 8-12 workers beats one tool call
+per case. Several setups can run at once as separate processes. When the
+prompt is rendered on every call, choose the setup per call (for example a
+context variable) instead of patching modules at run time. 429 and
+connection drops are errors (P21): lower the workers and rerun. Order of
+work: whole set 3-4 times, fix the failing family, failing rows 15-25 times,
+finish with a whole-set run (P15).
 
 ## Scripts
 - scripts/compare_programs.py: paired, topic-clustered bootstrap; ACCEPT /
   REJECT / INCONCLUSIVE, NON_INFERIOR / INFERIOR; flags --min-gain,
   --n-candidates, --noninferior-margin. Every row MUST carry "topic"; with
   fewer than ~20 topics the interval is too narrow (warn) [ours].
-- tests/sim.py, tests/sim_cfg.py: synthetic checks of the script only.
+- scripts/measure_runs.py: run cases x repeats with a thread pool through any
+  runner function; retries transient errors, keeps errors apart from prompt
+  failures, writes rows (id, topic, score, error, cost, latency, prompt hash)
+  that compare_programs.py reads; prints a TOTAL line.
+- scripts/iteration_log.py: append one entry per run; `show` prints the
+  progression and names every case that got worse since an earlier run.
+- tests/sim.py, tests/sim_cfg.py: synthetic checks of the statistics script.
+  tests/check_harness.py: smoke test of the two scripts above (fake runner).
 - The agent writes eval_test.py and make_report.py per project.
 - Full agent prompt: agent_prompt.txt.

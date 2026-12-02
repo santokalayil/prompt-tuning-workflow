@@ -1,10 +1,12 @@
 # Prompt tuning workflow (DSPy + coding agent)
 
-- `SKILL.md`: the skill (router, rules P1-P13, stages S1-S7) for a coding agent.
+- `SKILL.md`: the skill (router, rules P1-P23, stages S1-S7 with S1b dataset-from-requirements and S2b rule design) for a coding agent.
 - `index.html`: the explainer page (optimizer comparison and the tuning workflow). Open it in a browser.
 - `agent_prompt.txt`: the general prompt to give a coding agent. Edit only the `[TASK]` part.
 - `scripts/compare_programs.py`: paired, topic-clustered bootstrap test. Decides ACCEPT / REJECT / INCONCLUSIVE, and NON_INFERIOR / INFERIOR for cheaper settings. Needs `numpy`.
-- `tests/`: synthetic simulations of the script (not real model results).
+- `scripts/measure_runs.py`: runs cases x repeats through your own runner function (no DSPy needed), retries transient errors, keeps errors apart from prompt failures, writes rows for `compare_programs.py`.
+- `scripts/iteration_log.py`: one log entry per run; `show` lists every case that got worse since an earlier run.
+- `tests/`: synthetic simulations of the statistics script (not real model results) and a smoke test of the two scripts above (`python tests/check_harness.py`).
 
 ```
 python scripts/compare_programs.py baseline.json candidate.json --min-gain 0.02 --n-candidates 2

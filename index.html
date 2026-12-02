@@ -287,6 +287,38 @@ details.card[open]>summary{margin-bottom:8px}
   </ol>
 </section>
 
+<section class="card">
+  <h2>ഓരോ prompt മാറ്റത്തിലും</h2>
+  <p class="sub">ദൈനംദിന നിയമങ്ങൾ. Test ഒരിക്കൽ മാത്രം എന്ന നിയമത്തിന് പുറമേയാണ് ഇവ.</p>
+  <ol class="steps">
+    <li><b>ആദ്യം contradiction നോക്കുക:</b> മാറ്റത്തിന് മുമ്പ് മുഴുവൻ prompt, examples, word lists, schema field descriptions, post-processing code എന്നിവയിൽ ഇതിനോട് ഏറ്റുമുട്ടുന്ന വരി ഉണ്ടോ എന്ന് തിരയുക. ഉണ്ടെങ്കിൽ ആ വരി തന്നെ മാറ്റിയെഴുതുക, അടുത്ത് "exception" ചേർക്കരുത്. <span class="why">(Exceptions കൂടിക്കൂടി prompt-ൽ വൈരുദ്ധ്യം വളരും.)</span></li>
+    <li><b>എല്ലാം വീണ്ടും ഓടിക്കുക:</b> പുതിയ case-ഉം പഴയ എല്ലാ cases-ഉം. മുമ്പ് പാസായത് ഇപ്പോഴും പാസാകണം. ഒരു run കൊണ്ട് പോലും താഴ്ന്നാൽ പേര് സഹിതം പട്ടികപ്പെടുത്തുക. മറ്റൊന്ന് തകർക്കുന്ന മാറ്റം സ്വീകരിക്കില്ല.</li>
+    <li><b>ഓരോ rule-നും ID:</b> R1, R2… ഒരു rule = ഒരു വാചകം. പട്ടിക: ID, വാചകം, source, ആർക്ക് (model/code), ഏത് rows test ചെയ്യുന്നു. Prompt, dataset, log എന്നിവയിൽ ഒരേ ID.</li>
+    <li><b>Code-ന് കൊടുക്കേണ്ടത്:</b> matching, ordering, എണ്ണൽ, label ഉണ്ടാക്കൽ, reply നിർമ്മാണം എന്നിവ code-ൽ. ഒരു failure family 3 ഒറ്റ-മാറ്റ റൗണ്ടിൽ മെച്ചപ്പെട്ടില്ലെങ്കിൽ നിർത്തി, ആ rule code-ലേക്ക് മാറ്റാൻ നിർദ്ദേശിക്കുക.</li>
+    <li><b>വാക്കുകൾ കൃത്യമാക്കുക:</b> must / must not / only if. "consider, try, may, might, also, similar, roughly, usually, if appropriate" ഒഴിവാക്കുക. ഓരോ term-ഉം output field-ഉം നിർവചിക്കുക; enums, required fields, null/empty നിയമം; tie, order, duplicate, missing data എന്നിവ എഴുതുക. ഉറപ്പില്ലാത്ത rules production prompt-ൽ വേണ്ട, അല്ലെങ്കിൽ എളുപ്പം നീക്കാവുന്ന ഒറ്റ ബ്ലോക്കിൽ.</li>
+    <li><b>Examples:</b> വിശദീകരിക്കാൻ മാത്രം, നിർവചിക്കാനല്ല. ഓരോന്നും അവ്യക്തതയില്ലാത്തത്, എല്ലാ rules-ഉം പാലിക്കുന്നത്, rule ID പറയുന്നത്. അമിതമായി പ്രയോഗിക്കാൻ സാധ്യതയുള്ളിടത്ത് negative example. അളന്ന failure family-ക്ക് മാത്രം ചേർക്കുക. Dataset-ലെ input/expected ആവർത്തിക്കരുത്; ഒരു case-ഉം ഉപയോഗിക്കാത്ത നാമങ്ങൾ ഉപയോഗിക്കുക. <span class="why">(Example-ലെ ഒരു വാക്ക് model-നെ ഇരുവശത്തേക്കും വലിക്കാം.)</span></li>
+    <li><b>Evidence ആദ്യം:</b> ആവശ്യമെങ്കിൽ decision fields-ന് മുമ്പ് model തെളിവ് (എണ്ണം, പട്ടിക) എഴുതുന്ന ഒരു field. Class docstring prompt-ന്റെ ഭാഗമാകുന്നത് adapter അത് അയച്ചാൽ മാത്രം (Setup ടാബ് നോക്കുക). Developer notes code comments-ൽ.</li>
+    <li><b>Prompt-ന് മുമ്പ് harness:</b> case പരാജയപ്പെട്ടാൽ ആദ്യം case (fixture, expectation, YAML/JSON quoting, encoding), പിന്നെ metric, പിന്നെ prompt. Timeout, 429, TLS drop ഇവ prompt-ന്റെ പരാജയമല്ല: error ആയി വേറെ രേഖപ്പെടുത്തി വീണ്ടും ഓടിക്കുക. Certificate check ഓഫ് ചെയ്യാതെ workers കുറയ്ക്കുക.</li>
+    <li><b>Repeats:</b> മുഴുവൻ set 3 തവണ (cache ഓഫ്), failing family 15-25, അപകടത്തിലായ case 30. Repeats ശബ്ദം കുറയ്ക്കും, cases കൂട്ടില്ല: sample size എന്നാൽ cases/topics-ന്റെ എണ്ണം.</li>
+    <li><b>Paraphrase set:</b> തൊടുന്ന ഓരോ rule-ക്കും tuning-ൽ ഉപയോഗിക്കാത്ത പുതിയ വാക്യങ്ങൾ, 30 repeats. ഇത് validation ആണ്: ആവർത്തിച്ച് ഉപയോഗിക്കാം, optimizer-ന് കൊടുക്കരുത്. Frozen test മാത്രം ഒരിക്കൽ.</li>
+    <li><b>Output shape മാറ്റിയാൽ:</b> പഴയ rule നിശ്ശബ്ദമായി നഷ്ടപ്പെടാം. അതിനെ പുതിയ രൂപത്തിൽ decision step-ൽ വീണ്ടും എഴുതി, സംശയമുള്ള family കൂടുതൽ repeats-ൽ ഓടിക്കുക.</li>
+    <li><b>ഒരു run = ഒരു prompt version:</b> prompt hash, model, setting ഓരോ result ഫയലിലും. Runs നടക്കുമ്പോൾ prompt/code തൊടരുത്, stash ചെയ്യരുത്. TOTAL വരി വായിക്കുക, 100%-ൽ താഴെയുള്ള വരികൾ മാത്രം നോക്കരുത്.</li>
+    <li><b>Log:</b> ഓരോ run-ന് ശേഷവും <code>iteration_log.py add</code>. Report-ൽ progression പട്ടികയും താഴ്ന്ന cases-ഉം. അളക്കാത്തവ n/a, കണക്ക് ഉണ്ടാക്കരുത്.</li>
+  </ol>
+</section>
+
+<section class="card">
+  <h2>Cases requirements-ൽ നിന്ന് വരുമ്പോൾ</h2>
+  <ol class="steps">
+    <li><b>Sources ശേഖരിക്കുക:</b> ID, link, തീയതി, എഴുതിയ ആൾ. Title, description, acceptance criteria, comments, screenshots. അംഗീകൃത വഴിയിലൂടെ മാത്രം; token/secret ഒന്നും data-യിലോ notes-ലോ ഇല്ല.</li>
+    <li><b>Evidence local ആയി:</b> source notes-ൽ requirement-ന്റെ കൃത്യമായ text, screenshots-ലേക്ക് relative links. Verified source-ഉം സ്വന്തം വ്യാഖ്യാനവും വേർതിരിക്കുക. Customer data വേണ്ട. വായിക്കാനാവാത്ത attachment ഉണ്ടെങ്കിൽ ഏത് expectations ഉറപ്പാക്കാനായില്ല എന്ന് പറയുക.</li>
+    <li><b>Cases:</b> positive, negative, boundary, ordering, വാക്യ വ്യതിയാനങ്ങൾ. ഓരോന്നിനും scenario, input, expected, source locator, rule ID, status (confirmed / exploratory / blocked / invalid).</li>
+    <li><b>Expected എവിടെ നിന്ന്:</b> എപ്പോഴും source-ൽ നിന്ന്, model output-ൽ നിന്ന് ഒരിക്കലും അല്ല. Confirmed expectation, model വിയോജിച്ചതുകൊണ്ട് മാറ്റരുത്. Exploratory cases tuning-നെ നയിക്കരുത്. വൈരുദ്ധ്യങ്ങൾ മറയ്ക്കാതെ ചോദിക്കുക.</li>
+    <li><b>പരിശോധന:</b> ഓരോ confirmed case-നും source; ഓരോ പ്രധാന acceptance criterion-നും കുറഞ്ഞത് ഒരു case; case-ന്റെ പേര് പറയുന്നത് തന്നെ test ചെയ്യുന്നു (exact vs fuzzy); text-ൽ encoding damage ("?" കൂട്ടം, U+FFFD) ഉണ്ടോ എന്ന് നോക്കി source-ൽ നിന്ന് മാത്രം നന്നാക്കുക.</li>
+    <li><b>Requirements മാറും:</b> session തുടക്കത്തിലും prompt സ്വീകരിക്കുന്നതിന് മുമ്പും പുതുക്കുക. നീക്കിയതോ തിരിച്ചതോ ആയവ delete ചെയ്യരുത്: blocked ആക്കി, കാരണവും തീയതിയും പഴയ expectation-ഉം സഹിതം സൂക്ഷിക്കുക.</li>
+  </ol>
+</section>
+
 </div>
 
 <div class="panel" id="p-stats" role="tabpanel" aria-labelledby="t-stats" hidden>
@@ -515,6 +547,20 @@ if __name__ == "__main__":
   <p class="cap">McNemar p-value ഒരു cross-check മാത്രമാണ്; cases സ്വതന്ത്രമാണെന്ന് അത് കരുതുന്നു, അതിനാൽ പ്രധാന തീരുമാനം interval നോക്കിയാണ്.</p>
 </details>
 
+<details class="card"><summary><h2>Scripts: <code>measure_runs.py</code>, <code>iteration_log.py</code></h2></summary>
+  <p class="sub">DSPy ഇല്ലാതെയും ഉപയോഗിക്കാം. Repo-യിലെ <code>scripts/</code> ഫോൾഡറിൽ.</p>
+  <pre class="pre">python scripts/measure_runs.py --cases val.jsonl --runner myprog:run \
+    --repeats 3 --workers 8 --prompt-file prompt.txt \
+    --setting baseline --out results/val/baseline.json
+python scripts/measure_runs.py ... --rows c4,c9 --repeats 25   # failing family
+
+python scripts/iteration_log.py add --log iterations.jsonl --kind full \
+    --label "R4 reworded" --run results/val/r4.json \
+    --change "prompt.txt|R4 reworded|3 rows failed on long lists"
+python scripts/iteration_log.py show --log iterations.jsonl --csv progress.csv</pre>
+  <p class="cap"><code>measure_runs.py</code>: ഓരോ case-ഉം repeats തവണ, thread pool-ൽ. 429/timeout/TLS drop വീണ്ടും ശ്രമിക്കും; ബാക്കി errors <code>error: true</code> ആയി, prompt-ന്റെ പരാജയത്തിൽ നിന്ന് വേറെ, TOTAL വരിയിൽ എണ്ണം. Rows <code>compare_programs.py</code> നേരിട്ട് വായിക്കും (topic നിർബന്ധം). <code>iteration_log.py show</code>: ഓരോ run-ലും, മുമ്പത്തേതിനെക്കാൾ താഴ്ന്ന cases പേര് സഹിതം കാണിക്കും. Runner ഒരു Python function: case (dict) കിട്ടി score അല്ലെങ്കിൽ <code>{"score", "cost", "feedback"}</code> തിരിച്ചു കൊടുക്കണം.</p>
+</details>
+
 </div>
 
 <div class="panel" id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden>
@@ -635,7 +681,18 @@ DECISIONS AND REPORT
 
 NEW DATA
 24. When I add instances: put about 80% into train and validation and about 20% into test, keeping topics together. Check new cases for near-duplicates of existing train cases (n-gram overlap) before assigning splits, so no near-copy leaks across splits. Update the prompt with small itemized rule changes instead of rewriting the whole prompt. Re-run the whole suite and list regressions (cases that passed before and fail now). Log every run in results.csv (date, models, scores, cost). Regenerate report.html.
-25. Never change test cases or labels without telling me.</pre>
+25. Never change test cases or labels without telling me.
+
+WORKING RULES (apply at every prompt change)
+26. Before each prompt edit, search the whole prompt, its other sections, examples, word lists, schema field order and descriptions, and post-processing code for statements that conflict with the change. Settle each conflict in writing by rewriting the sentence, not by adding an exception beside it. After the edit, run the new case and every earlier case. Anything that passed before must still pass; list every drop, even by one run. A change that breaks another case is not accepted.
+27. Give every rule one ID (R1, R2, ...) and one statement. Keep a rule table: ID, exact text, source, owner (model or code), rows that test it. Use the same IDs in the prompt, in the dataset (a "rule" column) and in decisions.md. Anything deterministic (matching, ordering, counting, deriving labels, building the reply) belongs in code, not in the prompt. If a failure family does not improve after 3 single-change rounds, stop, report the family, and propose moving the rule to code.
+28. Write exact imperatives (must, must not, only if). No soft words (consider, try, may, might, also, similar, roughly, usually, if appropriate). Define every term and output field, close the output space (enums, required fields, null or empty per branch), write down precedence, order, duplicates and missing data, and label every input block. Keep unconfirmed rules out of the production prompt, or in one marked block that can be deleted.
+29. Examples illustrate, never define. Each must be unambiguous, follow every rule and name its rule ID; add a negative example where a rule could be over-applied. Add an example only for a failure family you measured. Never reuse an input or expected value from the dataset, and use nouns that no case uses.
+30. When a case fails, check the case first (fixture, expectation, quoting, encoding), then the metric, then the prompt. Timeouts, rate limits and connection drops are errors, not prompt failures: rerun them and report them separately; lower the worker count instead of disabling certificate checks.
+31. Repeats: 3 per case with the cache off for the whole set; 15-25 for a failing family; 30 for a case at risk. Repeats reduce noise per case but do not add cases. Compare old and new per case, not only in total. For every rule you touch, write a paraphrase set (new wordings never used while tuning) and run it at 30 repeats; these sets are validation and are never given to an optimizer. A rewrite that changes the output shape can drop an old rule silently: restate the old rule at the decision step and re-run the suspect family.
+32. Store a hash of the rendered prompt, the model and the settings with every result file. Never edit the prompt or the code, or stash changes, while runs are in flight. Read the totals line of a run, not only the rows below 100%.
+33. If cases come from requirements or tickets: record source IDs, links and dates; keep evidence in local notes (no secrets or customer data); take expected values from the source, never from model output; mark each case confirmed, exploratory, blocked or invalid; keep contradictions visible and ask me; make sure every significant acceptance criterion has a case; check text for encoding damage; refresh the requirements before accepting a prompt. Do not delete a removed requirement: mark it blocked with reason and date.
+34. After every run append an entry to iterations.jsonl with scripts/iteration_log.py (prompt hash, changes and reasons, outcome). report.html shows the progression and the cases that dropped; values that were not measured show n/a.</pre>
   <div class="btnrow"><button class="btn" id="copyBtn" type="button">Prompt copy ചെയ്യുക</button><span id="copyMsg" role="status"></span></div>
 </section>
 
