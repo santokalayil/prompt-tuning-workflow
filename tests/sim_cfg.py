@@ -25,10 +25,13 @@ def run(delta, reps=300, margin=0.03, T=30, per=6):
         cnt[res["decision"]] = cnt.get(res["decision"], 0) + 1
     return {k: v / reps for k, v in sorted(cnt.items())}
 
-print("true diff  0.00, margin 0.03, 180 cases:", run(0.0))
-print("true diff -0.01, margin 0.03, 180 cases:", run(-0.01))
-print("true diff -0.06, margin 0.03, 180 cases:", run(-0.06))
-print("true diff  0.00, margin 0.03, 600 cases:", run(0.0, T=60, per=10))
+r0 = run(0.0); r1 = run(-0.01); r6 = run(-0.06); r0big = run(0.0, T=60, per=10)
+print("true diff  0.00, margin 0.03, 180 cases:", r0)
+print("true diff -0.01, margin 0.03, 180 cases:", r1)
+print("true diff -0.06, margin 0.03, 180 cases:", r6)
+print("true diff  0.00, margin 0.03, 600 cases:", r0big)
+assert r0.get("INFERIOR", 0) == 0 and r0big.get("NON_INFERIOR", 0) >= 0.85
+assert r6.get("NON_INFERIOR", 0) <= 0.03 and r6.get("INFERIOR", 0) >= 0.2
 
 # CLI with cost column and margin
 rng = np.random.default_rng(3)
@@ -43,5 +46,9 @@ out = subprocess.run([sys.executable, ""+os.path.join(os.path.dirname(os.path.ab
                       "--n-candidates", "4"], capture_output=True, text=True)
 print(out.stdout[-700:], out.stderr[-300:])
 
-print("EDGE true diff -0.03 (= margin), 180 cases:", run(-0.03))
-print("EDGE true diff -0.03 (= margin), 600 cases:", run(-0.03, T=60, per=10))
+e1 = run(-0.03); e2 = run(-0.03, T=60, per=10)
+print("EDGE true diff -0.03 (= margin), 180 cases:", e1)
+print("EDGE true diff -0.03 (= margin), 600 cases:", e2)
+# at the margin the false NON_INFERIOR rate stays near 5% (about 6% seen)
+assert e1.get("NON_INFERIOR", 0) <= 0.10 and e2.get("NON_INFERIOR", 0) <= 0.10
+print("cfg checks passed")

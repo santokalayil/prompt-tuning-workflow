@@ -33,9 +33,19 @@ def run(delta, reps, naive=False, B=1000, seed=1, min_gain=0.02):
     return dict(accept=acc/reps, reject=rej/reps, coverage=cover/reps, ci_excludes_zero=excl0/reps)
 
 reps = 400
-print("NULL (true gain 0), cluster bootstrap :", run(0.0, reps))
+null = run(0.0, reps)
+print("NULL (true gain 0), cluster bootstrap :", null)
 print("NULL (true gain 0), naive per-case    :", run(0.0, reps, naive=True))
-print("REAL gain +0.08, cluster bootstrap    :", run(0.08, reps))
+real = run(0.08, reps)
+print("REAL gain +0.08, cluster bootstrap    :", real)
+
+# checks (bounds leave room for simulation noise)
+assert null["accept"] <= 0.03, null
+assert null["ci_excludes_zero"] <= 0.09, null
+assert 0.90 <= null["coverage"] <= 0.995, null
+assert real["accept"] >= 0.75 and real["reject"] <= 0.02, real
+assert real["coverage"] >= 0.90, real
+print("sim checks passed")
 
 # CLI + file path test and McNemar
 rng = np.random.default_rng(5)
