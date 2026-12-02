@@ -253,6 +253,11 @@ finish with a whole-set run (P15).
   that compare_programs.py reads; prints a TOTAL line.
 - scripts/iteration_log.py: append one entry per run; `show` prints the
   progression and names every case that got worse since an earlier run.
+- scripts/to_rows.py: CSV/JSONL results of any other harness -> rows for
+  compare_programs.py (columns chosen by flags; topic from a column or an id
+  pattern). docs/integration.md: how to plug the statistics into a harness you
+  already have, and what must stay true. examples/: a fake runner and cases
+  to try the scripts without a model.
 - tests/sim.py, tests/sim_cfg.py: synthetic checks of the statistics script.
   tests/check_harness.py: smoke test of the two scripts above (fake runner).
 - The agent writes eval_test.py and make_report.py per project.

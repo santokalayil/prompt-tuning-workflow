@@ -6,7 +6,9 @@
 - `scripts/compare_programs.py`: paired, topic-clustered bootstrap test. Decides ACCEPT / REJECT / INCONCLUSIVE, and NON_INFERIOR / INFERIOR for cheaper settings. Needs `numpy`.
 - `scripts/measure_runs.py`: runs cases x repeats through your own runner function (no DSPy needed), retries transient errors, keeps errors apart from prompt failures, writes rows for `compare_programs.py`.
 - `scripts/iteration_log.py`: one log entry per run; `show` lists every case that got worse since an earlier run.
-- `tests/`: synthetic simulations of the statistics script (not real model results) and a smoke test of the two scripts above (`python tests/check_harness.py`).
+- `scripts/to_rows.py`: turns CSV/JSONL results of any other harness into rows for `compare_programs.py`. See `docs/integration.md` for plugging the statistics into a harness you already have.
+- `examples/`: a fake runner and a few cases, to try the scripts without a model.
+- `tests/`: synthetic simulations of the statistics script (not real model results) and smoke tests of the scripts above (`python tests/check_harness.py`, `python tests/check_to_rows.py`).
 
 ```
 python scripts/compare_programs.py baseline.json candidate.json --min-gain 0.02 --n-candidates 2

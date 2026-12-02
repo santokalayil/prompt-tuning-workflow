@@ -557,8 +557,12 @@ python scripts/measure_runs.py ... --rows c4,c9 --repeats 25   # failing family
 python scripts/iteration_log.py add --log iterations.jsonl --kind full \
     --label "R4 reworded" --run results/val/r4.json \
     --change "prompt.txt|R4 reworded|3 rows failed on long lists"
-python scripts/iteration_log.py show --log iterations.jsonl --csv progress.csv</pre>
-  <p class="cap"><code>measure_runs.py</code>: ഓരോ case-ഉം repeats തവണ, thread pool-ൽ. 429/timeout/TLS drop വീണ്ടും ശ്രമിക്കും; ബാക്കി errors <code>error: true</code> ആയി, prompt-ന്റെ പരാജയത്തിൽ നിന്ന് വേറെ, TOTAL വരിയിൽ എണ്ണം. Rows <code>compare_programs.py</code> നേരിട്ട് വായിക്കും (topic നിർബന്ധം). <code>iteration_log.py show</code>: ഓരോ run-ലും, മുമ്പത്തേതിനെക്കാൾ താഴ്ന്ന cases പേര് സഹിതം കാണിക്കും. Runner ഒരു Python function: case (dict) കിട്ടി score അല്ലെങ്കിൽ <code>{"score", "cost", "feedback"}</code> തിരിച്ചു കൊടുക്കണം.</p>
+python scripts/iteration_log.py show --log iterations.jsonl --csv progress.csv
+
+# മറ്റൊരു harness-ന്റെ ഫലം (CSV/JSONL) compare_programs.py-ക്ക് വായിക്കാവുന്ന rows ആക്കാൻ
+python scripts/to_rows.py trials.csv --id-col case --passed-col ok \
+    --topic-col source --out results/test/baseline.json</pre>
+  <p class="cap"><code>measure_runs.py</code>: ഓരോ case-ഉം repeats തവണ, thread pool-ൽ. 429/timeout/TLS drop വീണ്ടും ശ്രമിക്കും; ബാക്കി errors <code>error: true</code> ആയി, prompt-ന്റെ പരാജയത്തിൽ നിന്ന് വേറെ, TOTAL വരിയിൽ എണ്ണം. Rows <code>compare_programs.py</code> നേരിട്ട് വായിക്കും (topic നിർബന്ധം). <code>iteration_log.py show</code>: ഓരോ run-ലും, മുമ്പത്തേതിനെക്കാൾ താഴ്ന്ന cases പേര് സഹിതം കാണിക്കും. Runner ഒരു Python function: case (dict) കിട്ടി score അല്ലെങ്കിൽ <code>{"score", "cost", "feedback"}</code> തിരിച്ചു കൊടുക്കണം. <code>to_rows.py</code>: നിങ്ങൾക്ക് ഇപ്പോൾ തന്നെ ഒരു test harness ഉണ്ടെങ്കിൽ അത് മാറ്റേണ്ട; അതിന്റെ ഫലം rows ആക്കി statistics മാത്രം ഉപയോഗിക്കാം (<code>docs/integration.md</code>). Topic: ഒരേ requirement/source-ൽ നിന്നുള്ള cases ഒരു topic ആക്കുക.</p>
 </details>
 
 </div>

@@ -1,0 +1,7 @@
+{"id": "ret-1", "topic": "returns", "input": "I want to send back my order", "expected": "refund_request", "rule": "R1"}
+{"id": "ret-2", "topic": "returns", "input": "Item arrived broken, money back please", "expected": "refund_request", "rule": "R1"}
+{"id": "ret-3", "topic": "returns", "input": "How long do I have to return it?", "expected": "policy_question", "rule": "R2"}
+{"id": "bil-1", "topic": "billing", "input": "I was charged twice", "expected": "billing_issue", "rule": "R3"}
+{"id": "bil-2", "topic": "billing", "input": "Why is my invoice higher this month?", "expected": "billing_issue", "rule": "R3"}
+{"id": "shp-1", "topic": "shipping", "input": "Where is my parcel?", "expected": "tracking", "rule": "R4"}
+{"id": "shp-2", "topic": "shipping", "input": "Can you ship to another country?", "expected": "policy_question", "rule": "R2"}
